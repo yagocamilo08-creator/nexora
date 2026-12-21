@@ -1,0 +1,143 @@
+// Tela 2 — curso: lista de aulas, pílulas, exercícios, vídeos, caderno e download.
+import { useEffect, useState } from "react";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { ArrowLeft, CheckCircle2, Circle, Download, Loader2, Menu, NotebookPen, PlayCircle, Sparkles } from "lucide-react";
+import { allLessons, courseProgress } from "../domain";
+import { errorMessage } from "../lib/api";
+import * as storage from "../lib/storage";
+import { useCourse } from "../stores/course";
+import { PillViewer } from "../components/PillViewer";
+import { Exercises } from "../components/Exercises";
+import { VideoPanel } from "../components/VideoPanel";
+import { Notebook } from "../components/Notebook";
+
+export function CoursePage() {
+  const { courseId = "", lessonId } = useParams();
+  const navigate = useNavigate();
+  const { course, notFound, load, update, generateLesson, busy } = useCourse();
+  const [videosOpen, setVideosOpen] = useState(false);
+  const [notebookOpen, setNotebookOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    load(courseId);
+  }, [courseId, load]);
+
+  const ready = course?.id === courseId;
+  const lessons = ready ? allLessons(course) : [];
+  const lesson = lessons.find((l) => l.id === lessonId);
+
+  // Lembra a última aula aberta e gera o conteúdo da aula sob demanda.
+  useEffect(() => {
+    if (!lesson) return;
+    setError("");
+    setMenuOpen(false);
+    if (course?.lastLessonId !== lesson.id) update((c) => void (c.lastLessonId = lesson.id));
+    if (!lesson.pills.length) generateLesson(lesson.id).catch((e) => setError(errorMessage(e)));
+  }, [lesson?.id]);
+
+  if (notFound) return <p className="muted p-10 text-center">Curso não encontrado. <Link className="text-violet-600" to="/">Voltar</Link></p>;
+  if (!ready) return null;
+  if (!lesson) {
+    const target = lessons.find((l) => l.id === course.lastLessonId) ?? lessons.find((l) => !l.completed) ?? lessons[0];
+    return target ? <Navigate to={`/curso/${course.id}/aula/${target.id}`} replace /> : null;
+  }
+
+  const index = lessons.indexOf(lesson);
+  const next = lessons[index + 1];
+  const progress = courseProgress(course);
+  const generating = busy[lesson.id] === "lesson";
+
+  const download = async () =>
+    storage.downloadJson(await storage.exportBackup([course.id]), `${course.title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.json`);
+
+  return (
+    <div className="mx-auto grid max-w-7xl gap-6 py-6 lg:grid-cols-[280px_1fr_56px]">
+      <Link to="/" className="btn w-fit lg:col-span-3">
+        <ArrowLeft size={16} /> Voltar ao início
+      </Link>
+
+      {/* Lista de aulas */}
+      <aside className={`${menuOpen ? "block" : "hidden"} lg:block`}>
+        <div className="card sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto p-4">
+          <p className="line-clamp-2 font-semibold">{course.title}</p>
+          <div className="progress-track mt-2" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do curso">
+            <div className="progress-fill" style={{ width: `${progress}%` }} />
+          </div>
+          <p className="muted mt-1 text-xs">{progress}% concluído</p>
+          <nav className="mt-4 space-y-4" aria-label="Lista de aulas">
+            {course.modules.map((m, mi) => (
+              <div key={m.id}>
+                <p className="mb-1.5 text-xs font-semibold tracking-wide text-violet-600 uppercase dark:text-violet-400">Módulo {mi + 1} · {m.title}</p>
+                <ul className="space-y-1">
+                  {m.lessons.map((l) => (
+                    <li key={l.id}>
+                      <Link
+                        to={`/curso/${course.id}/aula/${l.id}`}
+                        aria-current={l.id === lesson.id ? "page" : undefined}
+                        className={`flex items-start gap-2 rounded-lg px-2.5 py-2 text-sm ${
+                          l.id === lesson.id ? "bg-violet-50 font-medium text-violet-700 dark:bg-violet-950/50 dark:text-violet-300" : "hover:bg-slate-100 dark:hover:bg-slate-800"
+                        }`}
+                      >
+                        {l.completed ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-green-600" /> : <Circle size={16} className="muted mt-0.5 shrink-0" />}
+                        {l.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+      </aside>
+
+      {/* Conteúdo da aula */}
+      <main className="min-w-0 space-y-5">
+        <button className="btn lg:hidden" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen}>
+          <Menu size={16} /> Lista de aulas
+        </button>
+        <header className="card p-5 sm:p-7">
+          <p className="muted text-sm">Aula {index + 1} de {lessons.length}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight">{lesson.title}</h1>
+          <p className="muted mt-2">{lesson.description}</p>
+        </header>
+
+        {lesson.pills.length ? (
+          <PillViewer lesson={lesson} onFinished={() => next && navigate(`/curso/${course.id}/aula/${next.id}`)} />
+        ) : (
+          <div className="card grid min-h-64 place-items-center p-8 text-center">
+            {generating ? (
+              <p className="muted flex items-center gap-2"><Loader2 className="animate-spin" size={18} /> A IA está escrevendo esta aula...</p>
+            ) : (
+              <div>
+                {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+                <button className="btn btn-primary" onClick={() => { setError(""); generateLesson(lesson.id).catch((e) => setError(errorMessage(e))); }}>
+                  <Sparkles size={16} /> Gerar conteúdo da aula
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {lesson.pills.length > 0 && <Exercises lesson={lesson} />}
+      </main>
+
+      {/* Ações rápidas */}
+      <div className="fixed right-4 bottom-4 z-20 flex gap-2 lg:sticky lg:top-20 lg:right-auto lg:bottom-auto lg:h-fit lg:flex-col">
+        <button className="btn-icon shadow-sm" onClick={download} aria-label="Baixar curso (JSON)" title="Baixar curso (JSON)">
+          <Download size={18} />
+        </button>
+        <button className="btn-icon shadow-sm" onClick={() => setVideosOpen(true)} aria-label="Vídeos relacionados" title="Vídeos relacionados">
+          <PlayCircle size={18} />
+        </button>
+        <button className="btn-icon shadow-sm" onClick={() => setNotebookOpen((v) => !v)} aria-label="Caderno" title="Caderno" aria-pressed={notebookOpen}>
+          <NotebookPen size={18} />
+        </button>
+      </div>
+
+      <VideoPanel lesson={lesson} open={videosOpen} onClose={() => setVideosOpen(false)} />
+      {notebookOpen && <Notebook lessonId={lesson.id} lessonTitle={lesson.title} onClose={() => setNotebookOpen(false)} />}
+    </div>
+  );
+}

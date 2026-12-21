@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Design System NEXORA (tokens) ----------
+   Escuro = tema cósmico principal; claro = variante lavanda com os mesmos acentos. */
+:root {
+  --bg: #f5f3fb;
+  --surface: rgba(255, 255, 255, 0.7);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --border: rgba(139, 92, 246, 0.22);
+  --border-active: rgba(139, 92, 246, 0.6);
+  --text: #15101f;
+  --text-muted: #5b5670;
+  --primary: #7c3aed;
+  --primary-soft: rgba(139, 92, 246, 0.12);
+  --gradient: linear-gradient(135deg, #6366f1 0%, #9333ea 55%, #c026d3 100%);
+  --glow: 0 0 24px rgba(147, 51, 234, 0.35);
+  --online: #22c55e;
+  --aurora-opacity: 0.35;
+}
+.dark {
+  --bg: #06040c;
+  --surface: rgba(18, 13, 35, 0.55);
+  --surface-strong: rgba(22, 16, 42, 0.92);
+  --border: rgba(168, 85, 247, 0.25);
+  --border-active: rgba(192, 132, 252, 0.65);
+  --text: #ffffff;
+  --text-muted: #a1a1aa;
+  --primary: #8b5cf6;
+  --primary-soft: rgba(139, 92, 246, 0.16);
+  --glow: 0 0 24px rgba(147, 51, 234, 0.55);
+  --aurora-opacity: 1;
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--border);
+  --color-line-active: var(--border-active);
+  --color-fg: var(--text);
+  --color-fg-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-online: var(--online);
+}
+
+@layer base {
+  html { background: var(--bg); color: var(--text); color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body { @apply min-h-screen antialiased; overflow-x: hidden; }
+  h1, h2, h3 { font-family: var(--font-display); }
+  /* Troca de tema suave, sem animar layout */
+  *, *::before, *::after { transition: background-color .2s, border-color .2s, color .2s; }
+  :focus-visible { outline: 2px solid #c084fc; outline-offset: 2px; }
+
+  /* Scrollbar fina e escura */
+  * { scrollbar-width: thin; scrollbar-color: rgba(139, 92, 246, 0.4) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.35); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.6); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+/* ---------- Superfícies e controles (usados em todas as telas) ---------- */
+@utility glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+@utility card { @apply glass rounded-2xl; }
+@utility text-gradient {
+  background: linear-gradient(100deg, #a78bfa 0%, #8b5cf6 40%, #c026d3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-brand { background-image: var(--gradient); }
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium
+    disabled:cursor-not-allowed disabled:opacity-50;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  &:hover:not(:disabled) { border-color: var(--border-active); background: var(--primary-soft); }
+}
+@utility btn-primary {
+  @apply font-semibold text-white;
+  background-image: var(--gradient);
+  border-color: transparent;
+  box-shadow: var(--glow);
+  &:hover:not(:disabled) { filter: brightness(1.12); border-color: transparent; }
+}
+@utility btn-icon { @apply btn h-10 w-10 rounded-full p-0; }
+@utility input {
+  @apply w-full rounded-xl px-3.5 py-2.5 text-sm outline-none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  &:focus { border-color: var(--border-active); box-shadow: 0 0 0 3px var(--primary-soft); }
+}
+@utility chip {
+  @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  &:hover { border-color: var(--border-active); box-shadow: 0 0 16px rgba(168, 85, 247, 0.3); }
+}
+@utility muted { color: var(--text-muted); }
+@utility progress-track { @apply h-1.5 overflow-hidden rounded-full; background: rgba(139, 92, 246, 0.18); }
+@utility progress-fill { @apply h-full rounded-full; background-image: var(--gradient); box-shadow: 0 0 10px rgba(168, 85, 247, 0.6); }
+
+/* ---------- Atmosfera cósmica ---------- */
+@layer components {
+  .cosmos {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--aurora-opacity);
+    background:
+      radial-gradient(ellipse 55% 45% at 78% 8%, rgba(124, 58, 237, 0.32), transparent 70%),
+      radial-gradient(ellipse 40% 35% at 95% 30%, rgba(79, 70, 229, 0.22), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 45% 100%, rgba(147, 51, 234, 0.2), transparent 70%),
+      radial-gradient(ellipse 30% 30% at 5% 60%, rgba(99, 102, 241, 0.12), transparent 70%);
+  }
+  /* Estrelas: pontos pequenos repetidos, só no escuro */
+  .dark .cosmos::after {
+    content: ""; position: absolute; inset: 0; opacity: 0.55;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 15%, #e9d5ff, transparent),
+      radial-gradient(1.5px 1.5px at 85% 55%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 75%, #c4b5fd, transparent),
+      radial-gradient(1px 1px at 60% 45%, #fff, transparent),
+      radial-gradient(1px 1px at 10% 85%, #e9d5ff, transparent);
+    background-size: 420px 380px;
+  }
+
+  /* Planeta 3D em CSS. Para usar uma imagem: troque por <img class="blend-screen"> em public/images. */
+  .planet-scene { position: absolute; pointer-events: none; z-index: 0; aspect-ratio: 1;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%); }
+  .planet {
+    position: absolute; inset: 24%; border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(233, 213, 255, 0.95) 0%, rgba(167, 139, 250, 0.7) 12%, transparent 38%),
+      radial-gradient(circle at 70% 75%, rgba(10, 5, 25, 0.95) 0%, transparent 60%),
+      repeating-linear-gradient(160deg, rgba(196, 181, 253, 0.18) 0 6px, transparent 6px 22px),
+      radial-gradient(circle at 45% 40%, #7c3aed 0%, #4c1d95 45%, #12082b 80%);
+    box-shadow: 0 0 80px rgba(139, 92, 246, 0.55), inset -30px -30px 60px rgba(0, 0, 0, 0.7), inset 10px 10px 40px rgba(216, 180, 254, 0.35);
+  }
+  .planet-ring {
+    position: absolute; left: 4%; right: 4%; top: 42%; height: 18%; border-radius: 50%;
+    border: 3px solid transparent; transform: rotate(-18deg);
+    background: linear-gradient(90deg, rgba(192, 132, 252, 0.1), rgba(251, 191, 36, 0.8), rgba(232, 121, 249, 0.9), rgba(129, 140, 248, 0.2)) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+    filter: drop-shadow(0 0 12px rgba(217, 70, 239, 0.9));
+  }
+  .planet-ring.outer { left: -6%; right: -6%; top: 36%; height: 30%; border-width: 1px; opacity: 0.6; transform: rotate(-24deg); }
+  .blend-screen { mix-blend-mode: screen; }
+  .float { animation: float 9s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+
+  .prose-pill p { @apply my-3 leading-7; }
+  .prose-pill ul { @apply my-3 list-disc pl-6; }
+  .prose-pill ol { @apply my-3 list-decimal pl-6; }
+  .prose-pill h3, .prose-pill h4 { @apply mt-5 mb-2 font-semibold; }
+  .prose-pill code { @apply rounded px-1.5 py-0.5 font-mono text-[0.9em]; background: var(--primary-soft); }
+  .prose-pill pre { @apply my-3 overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm text-slate-100 dark:bg-black/40; }
+  .prose-pill pre code { @apply bg-transparent p-0; }
+}
