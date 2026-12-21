@@ -8,10 +8,13 @@ import { applyResults, currentIds, markUnavailable, refreshablePositions } from 
 
 type Busy = "lesson" | "exercises" | "videos";
 
+/** Cada operação tem seu próprio bloqueio: buscar vídeos não espera a IA escrever a aula. */
+export const busyKey = (lessonId: string, kind: Busy) => `${lessonId}:${kind}`;
+
 type State = {
   course: Course | null;
   notFound: boolean;
-  busy: Record<string, Busy | undefined>; // lessonId -> operação em andamento
+  busy: Record<string, boolean>; // busyKey(lessonId, operação) -> em andamento
   load: (id: string) => Promise<void>;
   update: (fn: (c: Course) => void) => Promise<void>;
   updateLesson: (lessonId: string, fn: (l: Lesson) => void) => Promise<void>;
@@ -23,14 +26,15 @@ type State = {
 const findLesson = (c: Course, id: string) => allLessons(c).find((l) => l.id === id);
 
 export const useCourse = create<State>((set, get) => {
-  /** Executa uma operação longa por aula, impedindo chamadas duplicadas. */
+  /** Executa uma operação longa, impedindo que a mesma rode em dobro na mesma aula. */
   async function run(lessonId: string, kind: Busy, fn: () => Promise<void>) {
-    if (get().busy[lessonId]) return;
-    set((s) => ({ busy: { ...s.busy, [lessonId]: kind } }));
+    const key = busyKey(lessonId, kind);
+    if (get().busy[key]) return;
+    set((s) => ({ busy: { ...s.busy, [key]: true } }));
     try {
       await fn();
     } finally {
-      set((s) => ({ busy: { ...s.busy, [lessonId]: undefined } }));
+      set((s) => ({ busy: { ...s.busy, [key]: false } }));
     }
   }
 
@@ -106,7 +110,7 @@ export const useCourse = create<State>((set, get) => {
         const result = await post(
           "/api/youtube/search",
           {
-            query: lesson.videoQuery || `${c.subject} ${lesson.title}`,
+            query: lesson.videoQuery || `${lesson.title} ${c.subject}`.slice(0, 200), // limite do servidor
             count: Math.max(1, positions.length),
             excludeIds: currentIds(lesson.videos),
             // verifica a disponibilidade dos vídeos que vão permanecer
@@ -116,6 +120,7 @@ export const useCourse = create<State>((set, get) => {
           },
           youtubeSearchResponseSchema,
         );
+        if (!result.videos.length && positions.includes(1)) throw new Error("Nenhum vídeo encontrado para esta aula. Tente de novo.");
         await get().updateLesson(lessonId, (l) => {
           const videos = positions.length ? applyResults(l.videos, result.videos) : l.videos;
           l.videos = markUnavailable(videos, result.unavailableIds);

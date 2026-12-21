@@ -5,7 +5,7 @@ import { ArrowLeft, CheckCircle2, Circle, Download, Loader2, Menu, NotebookPen, 
 import { allLessons, courseProgress } from "../domain";
 import { errorMessage } from "../lib/api";
 import * as storage from "../lib/storage";
-import { useCourse } from "../stores/course";
+import { busyKey, useCourse } from "../stores/course";
 import { PillViewer } from "../components/PillViewer";
 import { Exercises } from "../components/Exercises";
 import { VideoPanel } from "../components/VideoPanel";
@@ -47,7 +47,7 @@ export function CoursePage() {
   const index = lessons.indexOf(lesson);
   const next = lessons[index + 1];
   const progress = courseProgress(course);
-  const generating = busy[lesson.id] === "lesson";
+  const generating = busy[busyKey(lesson.id, "lesson")];
 
   const download = async () =>
     storage.downloadJson(await storage.exportBackup([course.id]), `${course.title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.json`);

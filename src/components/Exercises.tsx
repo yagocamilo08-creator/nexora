@@ -2,12 +2,12 @@ import { useState } from "react";
 import { CheckCircle2, Loader2, RotateCcw, Sparkles, XCircle } from "lucide-react";
 import type { Lesson } from "../domain";
 import { errorMessage } from "../lib/api";
-import { useCourse } from "../stores/course";
+import { busyKey, useCourse } from "../stores/course";
 
 export function Exercises({ lesson }: { lesson: Lesson }) {
   const { generateExercises, updateLesson, busy } = useCourse();
   const [error, setError] = useState("");
-  const loading = busy[lesson.id] === "exercises";
+  const loading = busy[busyKey(lesson.id, "exercises")];
   const answered = lesson.exercises.filter((e) => e.answeredIndex !== null);
   const correct = answered.filter((e) => e.answeredIndex === e.correctIndex).length;
 

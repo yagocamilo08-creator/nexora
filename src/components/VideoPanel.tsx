@@ -4,7 +4,7 @@ import { AlertTriangle, ExternalLink, Loader2, Lock, LockOpen, RefreshCw } from 
 import type { Lesson } from "../domain";
 import { errorMessage } from "../lib/api";
 import { refreshablePositions, toggleProtection } from "../modules/videos";
-import { useCourse } from "../stores/course";
+import { busyKey, useCourse } from "../stores/course";
 import { Modal } from "./Modal";
 
 export function VideoPanel({ lesson, open, onClose }: { lesson: Lesson; open: boolean; onClose: () => void }) {
@@ -12,7 +12,7 @@ export function VideoPanel({ lesson, open, onClose }: { lesson: Lesson; open: bo
   const [playing, setPlaying] = useState(1);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
-  const loading = busy[lesson.id] === "videos";
+  const loading = busy[busyKey(lesson.id, "videos")];
   const empty = lesson.videos.every((v) => !v.youtubeId);
   const refreshable = refreshablePositions(lesson.videos).filter((p) => p !== 1);
 
