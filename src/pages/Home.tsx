@@ -57,6 +57,7 @@ export function Home() {
     setDockOpen(open);
     localStorage.setItem("nexora.aiDock", open ? "open" : "closed");
   };
+  const [dockMinimized, setDockMinimized] = useState(false);
   const prompt = useRef<HTMLInputElement>(null);
   const sourcesOpen = params.get("fontes") === "1";
 
@@ -88,12 +89,8 @@ export function Home() {
     prompt.current?.focus();
   };
 
-  const ai = (onClose?: () => void) => (
-    <AiPanel courses={courses} onCreateCourse={(s) => (s ? start(s) : focusPrompt())} onClose={onClose} />
-  );
-
   return (
-    <div className={`grid gap-6 ${dockOpen ? "xl:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
+    <div className={`grid gap-6 ${dockOpen && !dockMinimized ? "xl:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
       <main className="min-w-0">
         {/* Hero */}
         <section className="hero relative isolate pt-10 pb-4 sm:pt-14">
@@ -185,8 +182,16 @@ export function Home() {
 
       {/* Painel NEXORA AI: coluna fixa no desktop, gaveta inferior no tablet/mobile */}
       {/* Fica montado mesmo fechado para não perder a conversa. */}
-      <aside className={`hidden xl:sticky xl:top-4 xl:mt-14 xl:h-[calc(100vh-8rem)] ${dockOpen ? "xl:block" : ""}`}>
-        {ai(() => setDock(false))}
+      {/* Minimizado, a coluna some (display: contents) e só a barra fixa no canto fica visível. */}
+      <aside
+        className={`hidden ${!dockOpen ? "" : dockMinimized ? "xl:contents" : "xl:sticky xl:top-4 xl:mt-14 xl:block xl:h-[calc(100vh-8rem)]"}`}
+      >
+        <AiPanel
+          courses={courses}
+          onCreateCourse={(s) => (s ? start(s) : focusPrompt())}
+          onClose={() => setDock(false)}
+          onMinimizedChange={setDockMinimized}
+        />
       </aside>
       <button
         className={`btn-primary fixed right-5 bottom-5 z-20 flex h-14 items-center gap-2 rounded-full px-5 ${dockOpen ? "xl:hidden" : ""}`}
@@ -195,12 +200,18 @@ export function Home() {
       >
         <Sparkles size={18} /> NEXORA AI
       </button>
-      {aiOpen && (
-        <div className="fixed inset-0 z-40 xl:hidden">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setAiOpen(false)} aria-hidden="true" />
-          <div className="absolute inset-x-2 bottom-2 h-[85vh] sm:left-auto sm:w-[380px]">{ai(() => setAiOpen(false))}</div>
+      {/* Gaveta sempre montada (só escondida) para não perder a conversa; minimizar volta ao botão flutuante. */}
+      <div className={`fixed inset-0 z-40 xl:hidden ${aiOpen ? "" : "hidden"}`}>
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setAiOpen(false)} aria-hidden="true" />
+        <div className="absolute inset-x-2 bottom-2 h-[85vh] sm:left-auto sm:w-[380px]">
+          <AiPanel
+            courses={courses}
+            onCreateCourse={(s) => (s ? start(s) : focusPrompt())}
+            onClose={() => setAiOpen(false)}
+            onMinimize={() => setAiOpen(false)}
+          />
         </div>
-      )}
+      </div>
 
       <SourcesDialog
         open={sourcesOpen}

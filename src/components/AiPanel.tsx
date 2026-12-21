@@ -51,12 +51,16 @@ const ACTIONS = [
   { id: "suggest", label: "Sugerir próximos estudos", icon: TrendingUp },
 ] as const;
 
-export function AiPanel({ courses, onCreateCourse, onClose }: {
+export function AiPanel({ courses, onCreateCourse, onClose, onMinimize, onMinimizedChange }: {
   courses: Course[];
   /** Abre a criação de curso (com o assunto digitado, se houver). */
   onCreateCourse: (subject: string) => void;
   /** Fecha o painel (gaveta no mobile, coluna no desktop). */
   onClose?: () => void;
+  /** Substitui o minimizar padrão (barra fixa no canto inferior direito), ex.: a gaveta do mobile vira o botão flutuante. */
+  onMinimize?: () => void;
+  /** Avisa quando o painel minimiza/expande (para a página liberar a coluna). */
+  onMinimizedChange?: (minimized: boolean) => void;
 }) {
   const name = useProfile((s) => s.name.trim());
   const [minimized, setMinimized] = useState(false);
@@ -104,13 +108,13 @@ export function AiPanel({ courses, onCreateCourse, onClose }: {
 
   return (
     <section
-      className={`card flex min-h-0 flex-col rounded-3xl p-4 ${minimized ? "" : "h-full"}`}
+      className={`card flex min-h-0 flex-col rounded-3xl ${minimized ? "fixed right-5 bottom-5 z-30 px-4 py-3 shadow-[0_8px_30px_rgba(0,0,0,.45)]" : "h-full p-4"}`}
       style={{ background: "var(--surface-strong)" }}
       aria-label="NEXORA AI"
     >
       <header className="flex items-center gap-2 px-1">
         <span className="bg-brand grid h-8 w-8 shrink-0 place-items-center rounded-lg shadow-[0_0_14px_rgba(168,85,247,.6)]"><Sparkles size={16} className="text-white" /></span>
-        <h2 className="font-display font-bold">NEXORA AI</h2>
+        <h2 className="font-display font-bold whitespace-nowrap">NEXORA AI</h2>
         <span className="ml-auto flex items-center gap-1.5 text-xs">
           <span className="h-2 w-2 rounded-full bg-online shadow-[0_0_8px_var(--online)]" /> Online
         </span>
@@ -121,7 +125,11 @@ export function AiPanel({ courses, onCreateCourse, onClose }: {
         )}
         <button
           className="btn-icon h-8 w-8 border-0"
-          onClick={() => setMinimized((v) => !v)}
+          onClick={() => {
+            if (onMinimize) return onMinimize();
+            setMinimized(!minimized);
+            onMinimizedChange?.(!minimized);
+          }}
           aria-expanded={!minimized}
           aria-label={minimized ? "Expandir NEXORA AI" : "Minimizar NEXORA AI"}
           title={minimized ? "Expandir" : "Minimizar"}
