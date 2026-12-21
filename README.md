@@ -24,7 +24,18 @@ no `.env` reiniciam o app. Se o código não compilar (ex.: no meio de uma ediç
 O app usa `http://127.0.0.1:8790`, um endereço diferente do `localhost:5173` do modo dev, por isso os cursos
 de um não aparecem no outro. Para levar, use Configurações → exportar backup e importe do outro lado.
 
-- `npm test` — testes das regras de vídeo e do backup
+### Site (celular, tablet e computador)
+
+O site roda na Vercel e é publicado a cada push na `main`: a interface é estática e `api/index.ts` expõe a mesma
+API do servidor local, mas só para quem entrou com a senha. Em Project → Settings → Environment Variables, defina:
+
+- `NEXORA_PASSWORD`: senha de acesso, com pelo menos 12 caracteres. Sem ela a API fica fechada; trocá-la desconecta todos os aparelhos.
+- `YOUTUBE_API_KEY` e ao menos uma chave de IA (as mesmas do `.env`).
+
+Depois de mudar uma variável, publique de novo (Deployments → Redeploy). No celular, use "Adicionar à tela inicial"
+para abrir a Nexora como aplicativo. Os cursos ficam em cada aparelho; para levá-los, use o backup.
+
+- `npm test` — testes das regras de vídeo, do backup, das APIs de IA e do acesso por senha
 - `npm run build` — checagem de tipos + build de produção
 
 ## Arquitetura

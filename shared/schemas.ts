@@ -136,3 +136,7 @@ export type AssistantRequest = z.infer<typeof assistantRequestSchema>;
 export type AssistantMessage = AssistantRequest["messages"][number];
 
 export const assistantReplySchema = z.object({ reply: text(8000) });
+
+// ---------- Acesso ao site ----------
+export const loginRequestSchema = z.object({ password: z.string().min(1).max(200) });
+export const sessionSchema = z.object({ authenticated: z.boolean() });

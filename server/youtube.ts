@@ -1,6 +1,6 @@
 // Pesquisa de vídeos no YouTube Data API v3. A chave nunca sai do servidor.
-import type { YoutubeSearchRequest, YoutubeSearchResponse, YoutubeVideo } from "../shared/schemas";
-import { UpstreamError } from "./ai";
+import type { YoutubeSearchRequest, YoutubeSearchResponse, YoutubeVideo } from "../shared/schemas.js";
+import { UpstreamError } from "./ai.js";
 
 const API = "https://www.googleapis.com/youtube/v3";
 

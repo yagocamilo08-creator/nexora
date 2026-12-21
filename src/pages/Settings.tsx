@@ -24,7 +24,7 @@ export function Settings() {
   const refresh = () => storage.listCourses().then(setCourses);
   useEffect(() => {
     refresh();
-    fetch("/api/health").then((r) => r.json()).then(setHealth).catch(() => setHealth(null));
+    fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then(setHealth).catch(() => setHealth(null));
   }, []);
 
   async function exportAll() {
@@ -111,14 +111,14 @@ export function Settings() {
         <h2 className="font-semibold">Serviços</h2>
         <p className="muted mt-2 text-sm">
           {health
-            ? `IA: ${health.aiProviders?.length ? health.aiProviders.join(" → ") : status(health.ai)} · YouTube: ${status(health.youtube)}. As chaves ficam no arquivo .env do servidor; se uma API estourar o limite, a próxima da fila é usada.`
-            : "Servidor da API não está respondendo. Rode npm run dev."}
+            ? `IA: ${health.aiProviders?.length ? health.aiProviders.join(" → ") : status(health.ai)} · YouTube: ${status(health.youtube)}. As chaves ficam só no servidor; se uma API estourar o limite, a próxima da fila é usada.`
+            : "O servidor não está respondendo. Verifique sua conexão."}
         </p>
       </section>
 
       <section className="card p-5">
         <h2 className="font-semibold">Backup</h2>
-        <p className="muted mt-1 text-sm">Seus cursos ficam só neste navegador. Exporte um backup para não perdê-los.</p>
+        <p className="muted mt-1 text-sm">Seus cursos ficam só neste aparelho. Exporte um backup para não perdê-los ou para levá-los a outro aparelho.</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button className="btn" onClick={exportAll}><Download size={16} /> Exportar tudo</button>
           <select className="input w-auto" value={mode} onChange={(e) => setMode(e.target.value as "merge" | "replace")} aria-label="Modo de importação">
@@ -150,8 +150,8 @@ export function Settings() {
         <h2 className="font-semibold">Cursos salvos ({courses.length})</h2>
         <ul className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
           {courses.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
-              <span className="min-w-0 truncate text-sm">{c.title}</span>
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+              <span className="min-w-0 flex-1 truncate text-sm">{c.title}</span>
               {confirmingId === c.id ? (
                 <div role="alertdialog" aria-label={`Confirmar exclusão de ${c.title}`} className="flex shrink-0 items-center gap-2">
                   <span className="muted text-xs">Não pode ser desfeito.</span>

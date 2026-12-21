@@ -1,7 +1,7 @@
 // Camada de IA: monta prompts especializados, chama os provedores gratuitos (com fallback
 // automático, ver providers.ts) e valida a resposta com Zod antes de devolvê-la ao navegador.
 import { z } from "zod";
-import { chat, extractJson, ProviderError, withFallback } from "./providers";
+import { chat, extractJson, ProviderError, withFallback } from "./providers.js";
 import {
   assistantReplySchema,
   exercisesSchema,
@@ -10,9 +10,9 @@ import {
   outlineSchema,
   type LessonRequest,
   type OutlineRequest,
-} from "../shared/schemas";
+} from "../shared/schemas.js";
 
-export { UpstreamError } from "./providers";
+export { UpstreamError } from "./providers.js";
 
 const levelLabel = { iniciante: "iniciante", intermediario: "intermediário", avancado: "avançado" } as const;
 

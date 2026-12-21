@@ -1,4 +1,5 @@
 import { HashRouter, Route, Routes } from "react-router";
+import { LoginDialog } from "./components/LoginDialog";
 import { AppShell } from "./components/layout/AppShell";
 import { Home } from "./pages/Home";
 import { CoursesPage } from "./pages/CoursesPage";
@@ -19,6 +20,7 @@ export function App() {
           <Route path="/configuracoes" element={<Settings />} />
         </Routes>
       </AppShell>
+      <LoginDialog />
     </HashRouter>
   );
 }

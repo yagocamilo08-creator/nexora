@@ -11,19 +11,25 @@ const NAV = [
   { to: "/configuracoes", label: "Configurações", icon: Settings },
 ];
 
-export function Logo() {
+export function LogoMark() {
+  return (
+    <svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e9d5ff" />
+          <stop offset=".45" stopColor="#8b5cf6" />
+          <stop offset="1" stopColor="#4c1d95" />
+        </linearGradient>
+      </defs>
+      <path d="M8 42V6h8l16 22V6h8v36h-8L16 20v22z" fill="url(#logo-g)" style={{ filter: "drop-shadow(0 0 8px rgba(168,85,247,.7))" }} />
+    </svg>
+  );
+}
+
+function Logo() {
   return (
     <Link to="/" className="flex flex-col items-center gap-2 rounded-xl py-2" aria-label="NEXORA — início">
-      <svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true">
-        <defs>
-          <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#e9d5ff" />
-            <stop offset=".45" stopColor="#8b5cf6" />
-            <stop offset="1" stopColor="#4c1d95" />
-          </linearGradient>
-        </defs>
-        <path d="M8 42V6h8l16 22V6h8v36h-8L16 20v22z" fill="url(#logo-g)" style={{ filter: "drop-shadow(0 0 8px rgba(168,85,247,.7))" }} />
-      </svg>
+      <LogoMark />
       <span className="font-display text-lg font-semibold tracking-[0.3em]">NEXORA</span>
     </Link>
   );
@@ -60,7 +66,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     <>
       {open && <div className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden" onClick={onClose} aria-hidden="true" />}
       <aside
-        className={`glass fixed top-4 bottom-4 left-4 z-40 flex w-[240px] flex-col rounded-3xl px-4 py-5 transition-transform lg:translate-x-0 ${
+        className={`glass fixed top-4 bottom-4 left-4 z-40 flex w-[240px] flex-col overflow-y-auto rounded-3xl px-4 py-5 transition-transform lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-[calc(100%+2rem)]"
         }`}
         style={{ background: "var(--surface-strong)" }}
