@@ -11,6 +11,7 @@ import { CreateCourseDialog } from "../components/CreateCourseDialog";
 import { SourcesDialog } from "../components/SourcesDialog";
 import { CourseCard, CourseGrid } from "../components/CourseCard";
 import { AiPanel } from "../components/AiPanel";
+import { StudyIllustration } from "../components/StudyIllustration";
 import { Avatar } from "../components/layout/Topbar";
 import { useProfile } from "../stores/profile";
 
@@ -23,16 +24,6 @@ const CATEGORIES: [string, LucideIcon][] = [
   ["História", Landmark],
 ];
 const MORE = ["Português", "Cálculo", "Python", "Inglês", "Filosofia", "Inteligência Artificial", "Culinária vegana"];
-
-function Planet() {
-  return (
-    <div className="planet-scene float top-[-40px] right-[-60px] w-[min(560px,70%)] max-sm:opacity-50 lg:right-[-20px]" aria-hidden="true">
-      <div className="planet-ring outer" />
-      <div className="planet" />
-      <div className="planet-ring" />
-    </div>
-  );
-}
 
 function Greeting() {
   const name = useProfile((s) => s.name.trim());
@@ -105,13 +96,13 @@ export function Home() {
     <div className={`grid gap-6 ${dockOpen ? "xl:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
       <main className="min-w-0">
         {/* Hero */}
-        <section className="relative isolate pt-10 pb-4 sm:pt-14">
-          <Planet />
+        <section className="hero relative isolate pt-10 pb-4 sm:pt-14">
+          <StudyIllustration />
           <Greeting />
           <div className="relative z-10 max-w-2xl">
             <h1 className="font-display text-5xl leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-6xl 2xl:text-7xl">
               Explore o<br />
-              <span className="text-gradient">conhecimento.</span>
+              <span className="text-accent">conhecimento.</span>
             </h1>
             <p className="mt-5 max-w-md text-lg text-[#5b5670] dark:text-[#b4b4c5]">
               Transforme qualquer curiosidade em aprendizado de verdade com a NEXORA.

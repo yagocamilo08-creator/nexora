@@ -11,7 +11,7 @@
       // Aplica o tema antes do primeiro paint para evitar flash.
       try {
         const t = localStorage.getItem("nexora.theme");
-        const dark = t ? t === "dark" : true; // o tema cósmico escuro é o padrão
+        const dark = t ? t === "dark" : true; // o tema escuro é o padrão
         document.documentElement.classList.toggle("dark", dark);
       } catch {}
     </script>

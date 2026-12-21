@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------- Design System NEXORA (tokens) ----------
-   Escuro = tema cósmico principal; claro = variante lavanda com os mesmos acentos. */
+   Escuro = grafite, tema principal; claro = variante lavanda com os mesmos acentos. */
 :root {
   --bg: #f5f3fb;
   --surface: rgba(255, 255, 255, 0.7);
@@ -16,12 +16,14 @@
   --gradient: linear-gradient(135deg, #6366f1 0%, #9333ea 55%, #c026d3 100%);
   --glow: 0 0 24px rgba(147, 51, 234, 0.35);
   --online: #22c55e;
-  --aurora-opacity: 0.35;
+  --accent-text: #7c3aed;
+  --ink: #3b3350;
+  --grid-line: rgba(59, 51, 80, 0.06);
 }
 .dark {
-  --bg: #06040c;
-  --surface: rgba(18, 13, 35, 0.55);
-  --surface-strong: rgba(22, 16, 42, 0.92);
+  --bg: #111015;
+  --surface: rgba(24, 22, 30, 0.8);
+  --surface-strong: #18161e;
   --border: rgba(168, 85, 247, 0.25);
   --border-active: rgba(192, 132, 252, 0.65);
   --text: #ffffff;
@@ -29,7 +31,9 @@
   --primary: #8b5cf6;
   --primary-soft: rgba(139, 92, 246, 0.16);
   --glow: 0 0 24px rgba(147, 51, 234, 0.55);
-  --aurora-opacity: 1;
+  --accent-text: #a78bfa;
+  --ink: #e9e5dc;
+  --grid-line: rgba(233, 229, 220, 0.045);
 }
 
 @theme inline {
@@ -76,12 +80,7 @@
   backdrop-filter: blur(18px);
 }
 @utility card { @apply glass rounded-2xl; }
-@utility text-gradient {
-  background: linear-gradient(100deg, #a78bfa 0%, #8b5cf6 40%, #c026d3 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+@utility text-accent { color: var(--accent-text); }
 @utility bg-brand { background-image: var(--gradient); }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium
@@ -114,52 +113,29 @@
 @utility progress-track { @apply h-1.5 overflow-hidden rounded-full; background: rgba(139, 92, 246, 0.18); }
 @utility progress-fill { @apply h-full rounded-full; background-image: var(--gradient); box-shadow: 0 0 10px rgba(168, 85, 247, 0.6); }
 
-/* ---------- Atmosfera cósmica ---------- */
+/* ---------- Fundo e ilustração ---------- */
 @layer components {
-  .cosmos {
-    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--aurora-opacity);
+  /* Papel quadriculado que some em direção ao rodapé */
+  .grid-paper {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(ellipse 55% 45% at 78% 8%, rgba(124, 58, 237, 0.32), transparent 70%),
-      radial-gradient(ellipse 40% 35% at 95% 30%, rgba(79, 70, 229, 0.22), transparent 70%),
-      radial-gradient(ellipse 60% 40% at 45% 100%, rgba(147, 51, 234, 0.2), transparent 70%),
-      radial-gradient(ellipse 30% 30% at 5% 60%, rgba(99, 102, 241, 0.12), transparent 70%);
-  }
-  /* Estrelas: pontos pequenos repetidos, só no escuro */
-  .dark .cosmos::after {
-    content: ""; position: absolute; inset: 0; opacity: 0.55;
-    background-image:
-      radial-gradient(1px 1px at 20% 30%, #fff, transparent),
-      radial-gradient(1px 1px at 70% 15%, #e9d5ff, transparent),
-      radial-gradient(1.5px 1.5px at 85% 55%, #fff, transparent),
-      radial-gradient(1px 1px at 40% 75%, #c4b5fd, transparent),
-      radial-gradient(1px 1px at 60% 45%, #fff, transparent),
-      radial-gradient(1px 1px at 10% 85%, #e9d5ff, transparent);
-    background-size: 420px 380px;
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 32px 32px;
+    -webkit-mask-image: linear-gradient(#000 35%, transparent 95%);
+    mask-image: linear-gradient(#000 35%, transparent 95%);
   }
 
-  /* Planeta 3D em CSS. Para usar uma imagem: troque por <img class="blend-screen"> em public/images. */
-  .planet-scene { position: absolute; pointer-events: none; z-index: 0; aspect-ratio: 1;
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%);
-    mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%); }
-  .planet {
-    position: absolute; inset: 24%; border-radius: 50%;
-    background:
-      radial-gradient(circle at 32% 28%, rgba(233, 213, 255, 0.95) 0%, rgba(167, 139, 250, 0.7) 12%, transparent 38%),
-      radial-gradient(circle at 70% 75%, rgba(10, 5, 25, 0.95) 0%, transparent 60%),
-      repeating-linear-gradient(160deg, rgba(196, 181, 253, 0.18) 0 6px, transparent 6px 22px),
-      radial-gradient(circle at 45% 40%, #7c3aed 0%, #4c1d95 45%, #12082b 80%);
-    box-shadow: 0 0 80px rgba(139, 92, 246, 0.55), inset -30px -30px 60px rgba(0, 0, 0, 0.7), inset 10px 10px 40px rgba(216, 180, 254, 0.35);
+  /* Desenho do hero: ocupa só o espaço livre à direita do título; sem espaço (celular, coluna estreita), some.
+     Até 440px ele termina acima da barra de criação; maior que isso, só se couber ao lado dela (768px). */
+  .hero { container-type: inline-size; --title-width: 470px; }
+  .study-art {
+    display: none; position: absolute; top: 1.5rem; right: 0; pointer-events: none;
+    color: var(--ink); opacity: 0.85;
+    width: min(540px, max(100cqw - 770px, min(100cqw - var(--title-width), 440px)));
   }
-  .planet-ring {
-    position: absolute; left: 4%; right: 4%; top: 42%; height: 18%; border-radius: 50%;
-    border: 3px solid transparent; transform: rotate(-18deg);
-    background: linear-gradient(90deg, rgba(192, 132, 252, 0.1), rgba(251, 191, 36, 0.8), rgba(232, 121, 249, 0.9), rgba(129, 140, 248, 0.2)) border-box;
-    -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
-    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
-    filter: drop-shadow(0 0 12px rgba(217, 70, 239, 0.9));
-  }
-  .planet-ring.outer { left: -6%; right: -6%; top: 36%; height: 30%; border-width: 1px; opacity: 0.6; transform: rotate(-24deg); }
-  .blend-screen { mix-blend-mode: screen; }
+  @media (min-width: 96rem) { .hero { --title-width: 540px; } }
+  @container (min-width: 780px) { .study-art { display: block; } }
+
   .float { animation: float 9s ease-in-out infinite; }
   @keyframes float { 50% { transform: translateY(-10px); } }
 
