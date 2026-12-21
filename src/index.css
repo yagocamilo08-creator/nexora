@@ -145,7 +145,7 @@
   .prose-pill ol { @apply my-3 list-decimal pl-6; }
   .prose-pill h3, .prose-pill h4 { @apply mt-5 mb-2 font-semibold; }
   .prose-pill code { @apply rounded px-1.5 py-0.5 font-mono text-[0.9em]; background: var(--primary-soft); }
-  .prose-pill pre { @apply my-3 overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm text-slate-100 dark:bg-black/40; }
+  .prose-pill pre { @apply my-3 whitespace-pre-wrap rounded-xl bg-slate-900 p-4 text-sm text-slate-100 dark:bg-black/40; }
   .prose-pill pre code { @apply bg-transparent p-0; }
 }
 
