@@ -20,7 +20,7 @@ export function Modal(props: { open: boolean; onClose: () => void; title: string
       }`}
     >
       {props.open && (
-        <div className="flex max-h-[85vh] flex-col">
+        <div className="flex max-h-[85dvh] flex-col">
           <header className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
             <h2 className="font-semibold">{props.title}</h2>
             <button className="btn-icon h-8 w-8 border-0" onClick={props.onClose} aria-label="Fechar">

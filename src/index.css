@@ -54,7 +54,7 @@
 @layer base {
   html { background: var(--bg); color: var(--text); color-scheme: light; }
   html.dark { color-scheme: dark; }
-  body { @apply min-h-screen antialiased; overflow-x: hidden; }
+  body { @apply min-h-screen antialiased; overflow-x: hidden; overflow-wrap: break-word; }
   h1, h2, h3 { font-family: var(--font-display); }
   /* Troca de tema suave, sem animar layout */
   *, *::before, *::after { transition: background-color .2s, border-color .2s, color .2s; }
@@ -139,6 +139,7 @@
   .float { animation: float 9s ease-in-out infinite; }
   @keyframes float { 50% { transform: translateY(-10px); } }
 
+  .prose-pill { overflow-wrap: anywhere; } /* código comprido quebra em vez de alargar a página */
   .prose-pill p { @apply my-3 leading-7; }
   .prose-pill ul { @apply my-3 list-disc pl-6; }
   .prose-pill ol { @apply my-3 list-decimal pl-6; }
@@ -146,4 +147,13 @@
   .prose-pill code { @apply rounded px-1.5 py-0.5 font-mono text-[0.9em]; background: var(--primary-soft); }
   .prose-pill pre { @apply my-3 overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm text-slate-100 dark:bg-black/40; }
   .prose-pill pre code { @apply bg-transparent p-0; }
+}
+
+/* ---------- Telas de toque ----------
+   Fora das camadas de propósito, para valer sobre os tamanhos definidos nos componentes. */
+@media (pointer: coarse) {
+  /* Com menos de 16px, o Safari do iPhone dá zoom sozinho ao tocar no campo. */
+  input, textarea, select { font-size: max(16px, 1em); }
+  .btn { min-height: 2.75rem; }
+  .btn-icon { min-width: 2.5rem; min-height: 2.5rem; }
 }

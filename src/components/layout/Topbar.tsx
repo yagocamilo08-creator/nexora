@@ -88,7 +88,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <input
           ref={input}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-muted"
-          placeholder="Buscar um assunto..."
+          placeholder="Buscar..."
           aria-label="Buscar nos seus cursos"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

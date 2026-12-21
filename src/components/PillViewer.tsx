@@ -48,11 +48,11 @@ export function PillViewer({ lesson, onFinished }: { lesson: Lesson; onFinished:
         </p>
       )}
 
-      <nav className="mt-7 flex items-center justify-between gap-3" aria-label="Navegação entre pílulas">
+      <nav className="mt-7 flex flex-wrap items-center justify-between gap-3" aria-label="Navegação entre pílulas">
         <button className="btn" disabled={index === 0} onClick={() => go(index - 1)}>
           <ArrowLeft size={16} /> Anterior
         </button>
-        <div className="flex flex-wrap justify-center gap-1.5">
+        <div className="order-first flex w-full flex-wrap justify-center gap-1.5 sm:order-none sm:w-auto sm:flex-1">
           {lesson.pills.map((p, i) => (
             <button
               key={p.id}

@@ -121,7 +121,7 @@ export function CreateCourseDialog(props: {
           <div className="grid gap-5 sm:grid-cols-2">
             <fieldset className="space-y-1.5">
               <legend className="mb-1.5 text-sm font-medium">Nível</legend>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {levels.map((l) => (
                   <button key={l.value} className={`btn flex-1 ${level === l.value ? "btn-primary" : ""}`} onClick={() => setLevel(l.value)} aria-pressed={level === l.value}>
                     {l.label}

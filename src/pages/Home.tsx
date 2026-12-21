@@ -91,7 +91,7 @@ export function Home() {
 
   return (
     <div className={`grid gap-6 ${dockOpen && !dockMinimized ? "xl:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
-      <main className="min-w-0">
+      <main className="min-w-0 pb-20 xl:pb-0">
         {/* Hero */}
         <section className="hero relative isolate pt-10 pb-4 sm:pt-14">
           <StudyIllustration />
@@ -203,7 +203,7 @@ export function Home() {
       {/* Gaveta sempre montada (só escondida) para não perder a conversa; minimizar volta ao botão flutuante. */}
       <div className={`fixed inset-0 z-40 xl:hidden ${aiOpen ? "" : "hidden"}`}>
         <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setAiOpen(false)} aria-hidden="true" />
-        <div className="absolute inset-x-2 bottom-2 h-[85vh] sm:left-auto sm:w-[380px]">
+        <div className="absolute inset-x-2 bottom-2 h-[85dvh] sm:left-auto sm:w-[380px]">
           <AiPanel
             courses={courses}
             onCreateCourse={(s) => (s ? start(s) : focusPrompt())}

@@ -53,14 +53,18 @@ export function CoursePage() {
     storage.downloadJson(await storage.exportBackup([course.id]), `${course.title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.json`);
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 py-6 lg:grid-cols-[280px_1fr_56px]">
-      <Link to="/" className="btn w-fit lg:col-span-3">
+    <div className="mx-auto grid max-w-7xl gap-6 pt-6 pb-20 xl:pb-6 xl:grid-cols-[280px_1fr_56px]">
+      <Link to="/" className="btn w-fit xl:col-span-3">
         <ArrowLeft size={16} /> Voltar ao início
       </Link>
 
+      <button className="btn w-fit xl:hidden" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen}>
+        <Menu size={16} /> Lista de aulas
+      </button>
+
       {/* Lista de aulas */}
-      <aside className={`${menuOpen ? "block" : "hidden"} lg:block`}>
-        <div className="card sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto p-4">
+      <aside className={`${menuOpen ? "block" : "hidden"} xl:block`}>
+        <div className="card max-h-[60dvh] xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] overflow-y-auto p-4">
           <p className="line-clamp-2 font-semibold">{course.title}</p>
           <div className="progress-track mt-2" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do curso">
             <div className="progress-fill" style={{ width: `${progress}%` }} />
@@ -94,9 +98,6 @@ export function CoursePage() {
 
       {/* Conteúdo da aula */}
       <main className="min-w-0 space-y-5">
-        <button className="btn lg:hidden" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen}>
-          <Menu size={16} /> Lista de aulas
-        </button>
         <header className="card p-5 sm:p-7">
           <p className="muted text-sm">Aula {index + 1} de {lessons.length}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight">{lesson.title}</h1>
@@ -124,7 +125,7 @@ export function CoursePage() {
       </main>
 
       {/* Ações rápidas */}
-      <div className="fixed right-4 bottom-4 z-20 flex gap-2 lg:sticky lg:top-20 lg:right-auto lg:bottom-auto lg:h-fit lg:flex-col">
+      <div className="fixed right-4 bottom-4 z-20 flex gap-2 xl:sticky xl:top-20 xl:right-auto xl:bottom-auto xl:h-fit xl:flex-col">
         <button className="btn-icon shadow-sm" onClick={download} aria-label="Baixar curso (JSON)" title="Baixar curso (JSON)">
           <Download size={18} />
         </button>

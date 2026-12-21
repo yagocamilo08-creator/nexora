@@ -33,7 +33,7 @@ export function Notebook({ lessonId, lessonTitle, onClose }: { lessonId: string;
   };
 
   return (
-    <aside className="card fixed right-4 bottom-4 z-30 flex h-[60vh] w-[min(420px,calc(100%-2rem))] flex-col shadow-2xl" aria-label="Caderno">
+    <aside className="card fixed right-4 bottom-4 z-30 flex h-[60dvh] w-[min(420px,calc(100%-2rem))] flex-col shadow-2xl" aria-label="Caderno">
       <header className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
         <div className="min-w-0">
           <p className="font-semibold">Caderno</p>

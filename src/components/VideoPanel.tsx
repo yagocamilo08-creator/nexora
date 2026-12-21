@@ -66,10 +66,10 @@ export function VideoPanel({ lesson, open, onClose }: { lesson: Lesson; open: bo
           )}
           {current && <p className="mt-2 text-sm font-medium">{current.title} <span className="muted font-normal">· {current.channel}</span></p>}
 
-          <div className="mt-5 flex items-center justify-between gap-2">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">Mais vídeos relacionados</h3>
             {confirming ? (
-              <div className="flex items-center gap-2 text-sm">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span>Atualizar {refreshable.length} vídeo(s) desprotegido(s)?</span>
                 <button className="btn btn-primary py-1" onClick={search}>Sim</button>
                 <button className="btn py-1" onClick={() => setConfirming(false)}>Não</button>
