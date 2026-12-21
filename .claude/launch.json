@@ -9,6 +9,12 @@
         "dev"
       ],
       "port": 5173
+    },
+    {
+      "name": "nexora-web-alt",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--bypass-lock", "--port", "5175", "--strictPort"],
+      "port": 5175
     }
   ]
 }
