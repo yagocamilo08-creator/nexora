@@ -1,6 +1,6 @@
 // Painel NEXORA AI: saudação, ações rápidas e conversa com o assistente (/api/ai/assistant).
 import { useEffect, useId, useRef, useState } from "react";
-import { BookOpen, ChevronRight, ChevronUp, CircleHelp, Lightbulb, ListChecks, Loader2, Minus, RotateCcw, Send, Sparkles, TrendingUp, X } from "lucide-react";
+import { BookOpen, ChevronRight, CircleHelp, Lightbulb, ListChecks, Loader2, Minus, RotateCcw, Send, Sparkles, TrendingUp, X } from "lucide-react";
 import { assistantReplySchema, type AssistantMessage, type LessonContext } from "../../shared/schemas";
 import { courseProgress, type Course } from "../domain";
 import { errorMessage, post } from "../lib/api";
@@ -60,7 +60,7 @@ const LESSON_ACTIONS = [
   { label: "Faça uma pergunta", prompt: "Faça uma pergunta curta para eu testar se entendi este trecho, sem dar a resposta ainda.", icon: CircleHelp },
 ];
 
-export function AiPanel({ lesson, courses = [], onCreateCourse, onClose, onMinimize, onMinimizedChange }: {
+export function AiPanel({ lesson, courses = [], onCreateCourse, onClose, onMinimize }: {
   /** Trecho aberto na aula; com ele, o painel tira dúvidas da aula em vez de mostrar as ações gerais. */
   lesson?: LessonContext;
   courses?: Course[];
@@ -68,13 +68,10 @@ export function AiPanel({ lesson, courses = [], onCreateCourse, onClose, onMinim
   onCreateCourse?: (subject: string) => void;
   /** Fecha o painel (gaveta no mobile, coluna no desktop). */
   onClose?: () => void;
-  /** Substitui o minimizar padrão (barra fixa no canto inferior direito), ex.: a gaveta do mobile vira o botão flutuante. */
-  onMinimize?: () => void;
-  /** Avisa quando o painel minimiza/expande (para a página liberar a coluna). */
-  onMinimizedChange?: (minimized: boolean) => void;
+  /** Minimiza o painel; a página o esconde e mostra o botão que o reabre. */
+  onMinimize: () => void;
 }) {
   const name = useProfile((s) => s.name.trim());
-  const [minimized, setMinimized] = useState(false);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -119,7 +116,7 @@ export function AiPanel({ lesson, courses = [], onCreateCourse, onClose, onMinim
 
   return (
     <section
-      className={`card flex min-h-0 flex-col rounded-3xl ${minimized ? "fixed right-5 bottom-5 z-30 px-4 py-3 shadow-[0_8px_30px_rgba(0,0,0,.45)]" : "h-full p-4"}`}
+      className="card flex h-full min-h-0 flex-col rounded-3xl p-4"
       style={{ background: "var(--surface-strong)" }}
       aria-label="NEXORA AI"
     >
@@ -129,30 +126,17 @@ export function AiPanel({ lesson, courses = [], onCreateCourse, onClose, onMinim
         <span className="ml-auto flex items-center gap-1.5 text-xs">
           <span className="h-2 w-2 rounded-full bg-online shadow-[0_0_8px_var(--online)]" /> Online
         </span>
-        {messages.length > 0 && !minimized && (
+        {messages.length > 0 && (
           <button className="btn-icon h-8 w-8 border-0" onClick={() => { setMessages([]); setError(""); }} aria-label="Nova conversa" title="Nova conversa">
             <RotateCcw size={15} />
           </button>
         )}
-        <button
-          className="btn-icon h-8 w-8 border-0"
-          onClick={() => {
-            if (onMinimize) return onMinimize();
-            setMinimized(!minimized);
-            onMinimizedChange?.(!minimized);
-          }}
-          aria-expanded={!minimized}
-          aria-label={minimized ? "Expandir NEXORA AI" : "Minimizar NEXORA AI"}
-          title={minimized ? "Expandir" : "Minimizar"}
-        >
-          {minimized ? <ChevronUp size={16} /> : <Minus size={16} />}
-        </button>
+        <button className="btn-icon h-8 w-8 border-0" onClick={onMinimize} aria-label="Minimizar NEXORA AI" title="Minimizar"><Minus size={16} /></button>
         {onClose && (
           <button className="btn-icon h-8 w-8 border-0" onClick={onClose} aria-label="Fechar NEXORA AI" title="Fechar"><X size={16} /></button>
         )}
       </header>
 
-      {!minimized && <>
       <div ref={log} className="-mx-1 mt-3 min-h-0 flex-1 overflow-y-auto px-1" aria-live="polite">
         {messages.length === 0 ? (
           <>
@@ -223,7 +207,6 @@ export function AiPanel({ lesson, courses = [], onCreateCourse, onClose, onMinim
           <Send size={16} />
         </button>
       </form>
-      </>}
     </section>
   );
 }

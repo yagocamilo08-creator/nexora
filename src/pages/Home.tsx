@@ -54,13 +54,8 @@ export function Home() {
   const [createOpen, setCreateOpen] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
-  // Coluna da IA no desktop: o usuário pode fechá-la; a escolha fica salva.
-  const [dockOpen, setDockOpen] = useState(() => localStorage.getItem("nexora.aiDock") !== "closed");
-  const setDock = (open: boolean) => {
-    setDockOpen(open);
-    localStorage.setItem("nexora.aiDock", open ? "open" : "closed");
-  };
-  const [dockMinimized, setDockMinimized] = useState(false);
+  // Coluna da IA no desktop: começa sempre minimizada (só o botão flutuante) e abre quando o usuário pedir.
+  const [dockOpen, setDockOpen] = useState(false);
   const prompt = useRef<HTMLInputElement>(null);
   const sourcesOpen = params.get("fontes") === "1";
 
@@ -93,7 +88,7 @@ export function Home() {
   };
 
   return (
-    <div className={`grid gap-6 ${dockOpen && !dockMinimized ? "xl:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
+    <div className={`grid gap-6 ${dockOpen ? "xl:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
       <main className="min-w-0 pb-20 xl:pb-0">
         {/* Hero */}
         <section className="hero relative isolate pt-10 pb-4 sm:pt-14">
@@ -188,20 +183,19 @@ export function Home() {
 
       {/* Painel NEXORA AI: coluna fixa no desktop, gaveta inferior no tablet/mobile */}
       {/* Fica montado mesmo fechado para não perder a conversa. */}
-      {/* Minimizado, a coluna some (display: contents) e só a barra fixa no canto fica visível. */}
       <aside
-        className={`hidden ${!dockOpen ? "" : dockMinimized ? "xl:contents" : "xl:sticky xl:top-4 xl:mt-14 xl:block xl:h-[calc(100vh-8rem)]"}`}
+        className={`hidden ${dockOpen ? "xl:sticky xl:top-4 xl:mt-14 xl:block xl:h-[calc(100vh-8rem)]" : ""}`}
       >
         <AiPanel
           courses={courses}
           onCreateCourse={(s) => (s ? start(s) : focusPrompt())}
-          onClose={() => setDock(false)}
-          onMinimizedChange={setDockMinimized}
+          onClose={() => setDockOpen(false)}
+          onMinimize={() => setDockOpen(false)}
         />
       </aside>
       <button
         className={`btn-primary fixed right-5 bottom-5 z-20 flex h-14 items-center gap-2 rounded-full px-5 ${dockOpen ? "xl:hidden" : ""}`}
-        onClick={() => (window.matchMedia("(min-width: 1280px)").matches ? setDock(true) : setAiOpen(true))}
+        onClick={() => (window.matchMedia("(min-width: 1280px)").matches ? setDockOpen(true) : setAiOpen(true))}
         aria-label="Abrir NEXORA AI"
       >
         <Sparkles size={18} /> NEXORA AI
