@@ -5,7 +5,7 @@ import { useCourse } from "../stores/course";
 import { Markdown } from "./Markdown";
 
 export function PillViewer({ lesson, onFinished }: { lesson: Lesson; onFinished: () => void }) {
-  const updateLesson = useCourse((s) => s.updateLesson);
+  const { updateLesson, completeLesson } = useCourse();
   const total = lesson.pills.length;
   const index = Math.min(lesson.lastPillIndex, total - 1);
   const pill = lesson.pills[index];
@@ -18,10 +18,7 @@ export function PillViewer({ lesson, onFinished }: { lesson: Lesson; onFinished:
     });
 
   const finish = async () => {
-    await updateLesson(lesson.id, (l) => {
-      l.pills[index].completed = true;
-      l.completed = true;
-    });
+    await completeLesson(lesson.id);
     onFinished();
   };
 

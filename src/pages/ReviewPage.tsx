@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, CheckCircle2, RotateCcw } from "lucide-react";
+import { recordReview } from "../lib/activity";
 import { today } from "../lib/days";
 import * as storage from "../lib/storage";
 import { answerInReview, dueReviews, type ReviewItem } from "../modules/review";
@@ -27,6 +28,7 @@ export function ReviewPage() {
     setAnswer(option);
     if (hit) setCorrect((n) => n + 1);
     await reviewExercise(item, (e) => answerInReview(e, hit, today()));
+    if (index === items.length - 1) recordReview();
   };
 
   return (

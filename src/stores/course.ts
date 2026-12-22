@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { exercisesSchema, lessonContentSchema, youtubeSearchResponseSchema } from "../../shared/schemas";
 import { allLessons, newId, type Course, type Exercise, type Lesson } from "../domain";
+import { recordLesson } from "../lib/activity";
 import { post } from "../lib/api";
 import * as storage from "../lib/storage";
 import { applyResults, currentIds, markUnavailable, refreshablePositions } from "../modules/videos";
@@ -18,6 +19,7 @@ type State = {
   load: (id: string) => Promise<void>;
   update: (fn: (c: Course) => void) => Promise<void>;
   updateLesson: (lessonId: string, fn: (l: Lesson) => void) => Promise<void>;
+  completeLesson: (lessonId: string) => Promise<void>;
   /** Altera um exercício de qualquer curso, aberto ou não, sem mudar qual curso foi estudado por último. */
   reviewExercise: (at: { courseId: string; lessonId: string; exercise: Exercise }, fn: (e: Exercise) => void) => Promise<void>;
   generateLesson: (lessonId: string) => Promise<void>;
@@ -65,6 +67,17 @@ export const useCourse = create<State>((set, get) => {
         const lesson = findLesson(c, lessonId);
         if (lesson) fn(lesson);
       }),
+
+    completeLesson: async (lessonId) => {
+      let first = false; // rever uma aula já concluída não conta para a meta
+      await get().updateLesson(lessonId, (l) => {
+        first = !l.completed;
+        l.completed = true;
+        const last = l.pills.at(-1);
+        if (last) last.completed = true;
+      });
+      if (first) recordLesson();
+    },
 
     reviewExercise: async ({ courseId, lessonId, exercise }, fn) => {
       const course = await storage.getCourse(courseId);

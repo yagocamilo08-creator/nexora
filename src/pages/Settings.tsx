@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, ImagePlus, Moon, Sun, Trash2, Upload } from "lucide-react";
 import { Avatar } from "../components/layout/Topbar";
 import type { Course } from "../domain";
+import { GOALS, readGoal, saveGoal } from "../lib/activity";
 import { errorMessage } from "../lib/api";
 import * as storage from "../lib/storage";
 import { useTheme } from "../stores/theme";
@@ -13,6 +14,7 @@ export function Settings() {
   const { name, setName, photo, setPhoto, removePhoto } = useProfile();
   const photoRef = useRef<HTMLInputElement>(null);
   const [photoError, setPhotoError] = useState("");
+  const [goal, setGoal] = useState(readGoal);
   const [courses, setCourses] = useState<Course[]>([]);
   const [mode, setMode] = useState<"merge" | "replace">("merge");
   const [message, setMessage] = useState("");
@@ -101,6 +103,14 @@ export function Settings() {
       </section>
 
       <section className="card p-5">
+        <h2 className="font-semibold">Meta diária</h2>
+        <p className="muted mt-1 text-sm">Cumpra a meta, ou faça a revisão do dia, para manter sua sequência. Você tem 1 dia de folga a cada 7.</p>
+        <select className="input mt-3 w-auto" value={goal} onChange={(e) => { const n = Number(e.target.value); saveGoal(n); setGoal(n); }} aria-label="Meta diária">
+          {GOALS.map((n) => <option key={n} value={n}>{n === 1 ? "1 aula por dia" : `${n} aulas por dia`}</option>)}
+        </select>
+      </section>
+
+      <section className="card p-5">
         <h2 className="font-semibold">Aparência</h2>
         <button className="btn mt-3" onClick={toggle}>
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} Usar tema {theme === "dark" ? "claro" : "escuro"}
@@ -118,7 +128,7 @@ export function Settings() {
 
       <section className="card p-5">
         <h2 className="font-semibold">Backup</h2>
-        <p className="muted mt-1 text-sm">Seus cursos ficam só neste aparelho. Exporte um backup para não perdê-los ou para levá-los a outro aparelho.</p>
+        <p className="muted mt-1 text-sm">Seus cursos e sua sequência ficam só neste aparelho. Exporte um backup para guardá-los ou levá-los a outro aparelho.</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button className="btn" onClick={exportAll}><Download size={16} /> Exportar tudo</button>
           <select className="input w-auto" value={mode} onChange={(e) => setMode(e.target.value as "merge" | "replace")} aria-label="Modo de importação">

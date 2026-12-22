@@ -2,6 +2,8 @@
 // então trocar por Supabase no futuro significa reescrever apenas este arquivo.
 import type { Source } from "../../shared/schemas";
 import { backupSchema, SCHEMA_VERSION, type Backup, type Course } from "../domain";
+import { mergeActivity } from "../modules/streak";
+import { readActivity, writeActivity } from "./activity";
 
 const DB_NAME = "nexora";
 const DB_VERSION = 1;
@@ -71,7 +73,10 @@ export async function exportBackup(courseIds?: string[]): Promise<Backup> {
   const courses = (await listCourses()).filter((c) => !courseIds || courseIds.includes(c.id));
   const lessonIds = new Set(courses.flatMap((c) => c.modules.flatMap((m) => m.lessons.map((l) => l.id))));
   const notes = Object.fromEntries(Object.entries(await allNotes()).filter(([k]) => lessonIds.has(k)));
-  return { app: "nexora", schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), courses, notes };
+  return {
+    app: "nexora", schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), courses, notes,
+    ...(!courseIds && { activity: readActivity() }),
+  };
 }
 
 export type ImportResult = { added: number; updated: number; skipped: number };
@@ -80,6 +85,7 @@ export type ImportResult = { added: number; updated: number; skipped: number };
  * Importa um backup validado.
  * merge: mantém cursos existentes; em IDs duplicados fica a versão mais recente.
  * replace: apaga todos os cursos e anotações e carrega o backup.
+ * Os dias de estudo só mudam se o backup os tiver (o de um curso só, ou antigo, não tem).
  */
 export async function importBackup(raw: unknown, mode: "merge" | "replace"): Promise<ImportResult> {
   const parsed = backupSchema.safeParse(raw);
@@ -115,6 +121,7 @@ export async function importBackup(raw: unknown, mode: "merge" | "replace"): Pro
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
   });
+  if (backup.activity) writeActivity(mode === "replace" ? backup.activity : mergeActivity(readActivity(), backup.activity));
   return result;
 }
 

@@ -1,8 +1,12 @@
 // Comemoração ao concluir uma aula (ou o curso): o que foi aprendido, os acertos e o próximo passo.
 import { Link } from "react-router";
-import { ArrowRight, Check, ListChecks, PartyPopper, Trophy } from "lucide-react";
+import { ArrowRight, Check, Flame, ListChecks, PartyPopper, Trophy } from "lucide-react";
 import { allLessons, nextLesson, score, type Course, type Lesson } from "../domain";
+import { readActivity } from "../lib/activity";
+import { today } from "../lib/days";
+import { isMet, streak } from "../modules/streak";
 import { Modal } from "./Modal";
+import { daysLabel } from "./StreakCard";
 
 export function LessonResult({ course, lesson, open, onClose, onExercises }: {
   course: Course;
@@ -18,6 +22,7 @@ export function LessonResult({ course, lesson, open, onClose, onExercises }: {
   const s = score(lesson.exercises);
   const total = score(lessons.flatMap((l) => l.exercises));
   const pending = !s.total || s.answered < s.total;
+  const activity = readActivity();
   const Icon = next ? PartyPopper : Trophy;
 
   return (
@@ -28,6 +33,11 @@ export function LessonResult({ course, lesson, open, onClose, onExercises }: {
         <p className="muted mt-1">
           {next ? <>Você concluiu “{lesson.title}”. Já são {done} de {lessons.length} aulas.</> : <>Você concluiu as {lessons.length} aulas de “{course.title}”.</>}
         </p>
+        {isMet(activity[today()]) && (
+          <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold">
+            <Flame size={18} className="text-orange-500" /> Meta de hoje cumprida: {daysLabel(streak(activity, today()).days)}
+          </p>
+        )}
       </div>
 
       <h3 className="mt-6 font-semibold">O que você aprendeu nesta aula</h3>

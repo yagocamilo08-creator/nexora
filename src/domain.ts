@@ -76,12 +76,19 @@ export const courseSchema = z.object({
 });
 export type Course = z.infer<typeof courseSchema>;
 
+/** Um dia de estudo: aulas concluídas, revisão completa e a meta que valia naquele dia. */
+export const studyDaySchema = z.object({ lessons: z.number().int().min(0), review: z.boolean(), goal: z.number().int().min(1) });
+export type StudyDay = z.infer<typeof studyDaySchema>;
+export const activitySchema = z.record(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), studyDaySchema); // chave = AAAA-MM-DD
+export type Activity = z.infer<typeof activitySchema>;
+
 export const backupSchema = z.object({
   app: z.literal("nexora"),
   schemaVersion: z.literal(SCHEMA_VERSION),
   exportedAt: z.string(),
   courses: z.array(courseSchema),
   notes: z.record(z.string(), z.string()).default({}),
+  activity: activitySchema.optional(), // só no backup completo
 });
 export type Backup = z.infer<typeof backupSchema>;
 
