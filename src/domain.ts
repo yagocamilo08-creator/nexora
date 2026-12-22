@@ -32,6 +32,8 @@ export const exerciseSchema = z.object({
   correctIndex: z.number().int(),
   explanation: z.string(),
   answeredIndex: z.number().int().nullable(),
+  // Agenda de revisão (modules/review.ts). ausente = nunca agendada; null = já revisada até o fim.
+  review: z.object({ stage: z.number().int().min(0), due: z.string() }).nullable().optional(),
 });
 export type Exercise = z.infer<typeof exerciseSchema>;
 

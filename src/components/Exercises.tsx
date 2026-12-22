@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { CheckCircle2, Loader2, PartyPopper, RotateCcw, Sparkles, XCircle } from "lucide-react";
+import { Loader2, PartyPopper, RotateCcw, Sparkles } from "lucide-react";
 import { score, type Lesson } from "../domain";
 import { errorMessage } from "../lib/api";
+import { today } from "../lib/days";
+import { answerInLesson, resetAnswers } from "../modules/review";
 import { busyKey, useCourse } from "../stores/course";
+import { QuestionOptions } from "./QuestionOptions";
 
 export function Exercises({ lesson, onResult }: { lesson: Lesson; onResult: () => void }) {
   const { generateExercises, updateLesson, busy } = useCourse();
@@ -22,7 +25,7 @@ export function Exercises({ lesson, onResult }: { lesson: Lesson; onResult: () =
         {lesson.exercises.length > 0 && (
           <div className="flex items-center gap-2">
             <span className="muted text-sm">{correct}/{total} corretas</span>
-            <button className="btn" onClick={() => updateLesson(lesson.id, (l) => l.exercises.forEach((e) => (e.answeredIndex = null)))}>
+            <button className="btn" onClick={() => updateLesson(lesson.id, (l) => resetAnswers(l.exercises, today()))}>
               <RotateCcw size={15} /> Refazer
             </button>
           </div>
@@ -42,33 +45,11 @@ export function Exercises({ lesson, onResult }: { lesson: Lesson; onResult: () =
           {lesson.exercises.map((ex, qi) => (
             <li key={ex.id}>
               <p className="font-medium">{qi + 1}. {ex.question}</p>
-              <div className="mt-2 grid gap-2">
-                {ex.options.map((opt, oi) => {
-                  const done = ex.answeredIndex !== null;
-                  const isCorrect = oi === ex.correctIndex;
-                  const chosen = oi === ex.answeredIndex;
-                  const style = !done
-                    ? "border-slate-200 hover:border-violet-400 dark:border-slate-700"
-                    : isCorrect
-                      ? "border-green-500 bg-green-50 dark:bg-green-900/30"
-                      : chosen
-                        ? "border-red-500 bg-red-50 dark:bg-red-900/30"
-                        : "border-slate-200 opacity-60 dark:border-slate-700";
-                  return (
-                    <button
-                      key={oi}
-                      disabled={done}
-                      onClick={() => updateLesson(lesson.id, (l) => (l.exercises[qi].answeredIndex = oi))}
-                      className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm ${style}`}
-                    >
-                      {done && isCorrect && <CheckCircle2 size={16} className="shrink-0 text-green-600" />}
-                      {done && chosen && !isCorrect && <XCircle size={16} className="shrink-0 text-red-600" />}
-                      {opt}
-                    </button>
-                  );
-                })}
-              </div>
-              {ex.answeredIndex !== null && <p className="muted mt-2 text-sm">{ex.explanation}</p>}
+              <QuestionOptions
+                exercise={ex}
+                answeredIndex={ex.answeredIndex}
+                onAnswer={(oi) => updateLesson(lesson.id, (l) => answerInLesson(l.exercises[qi], oi, today()))}
+              />
             </li>
           ))}
         </ol>

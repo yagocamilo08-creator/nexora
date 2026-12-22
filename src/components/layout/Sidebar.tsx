@@ -1,11 +1,12 @@
 // Barra lateral: logo, navegação, card "Aprenda mais" e alternador do modo escuro.
 import { Link, NavLink, useLocation } from "react-router";
-import { BookOpen, ChevronRight, Home, LayoutGrid, Moon, NotebookPen, Settings, X } from "lucide-react";
+import { BookOpen, ChevronRight, Home, LayoutGrid, Moon, NotebookPen, RotateCcw, Settings, X } from "lucide-react";
 import { useTheme } from "../../stores/theme";
 
 const NAV = [
   { to: "/", label: "Início", icon: Home, end: true },
   { to: "/cursos", label: "Meus Cursos", icon: BookOpen },
+  { to: "/revisao", label: "Revisão do dia", icon: RotateCcw },
   { to: "/?fontes=1", label: "Biblioteca", icon: LayoutGrid },
   { to: "/caderno", label: "Caderno", icon: NotebookPen },
   { to: "/configuracoes", label: "Configurações", icon: Settings },

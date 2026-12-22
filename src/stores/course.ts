@@ -1,7 +1,7 @@
 // Estado do curso aberto. Toda alteração passa por update(), que salva no dispositivo.
 import { create } from "zustand";
 import { exercisesSchema, lessonContentSchema, youtubeSearchResponseSchema } from "../../shared/schemas";
-import { allLessons, newId, type Course, type Lesson } from "../domain";
+import { allLessons, newId, type Course, type Exercise, type Lesson } from "../domain";
 import { post } from "../lib/api";
 import * as storage from "../lib/storage";
 import { applyResults, currentIds, markUnavailable, refreshablePositions } from "../modules/videos";
@@ -18,6 +18,8 @@ type State = {
   load: (id: string) => Promise<void>;
   update: (fn: (c: Course) => void) => Promise<void>;
   updateLesson: (lessonId: string, fn: (l: Lesson) => void) => Promise<void>;
+  /** Altera um exercício de qualquer curso, aberto ou não, sem mudar qual curso foi estudado por último. */
+  reviewExercise: (at: { courseId: string; lessonId: string; exercise: Exercise }, fn: (e: Exercise) => void) => Promise<void>;
   generateLesson: (lessonId: string) => Promise<void>;
   generateExercises: (lessonId: string) => Promise<void>;
   searchVideos: (lessonId: string) => Promise<void>;
@@ -63,6 +65,17 @@ export const useCourse = create<State>((set, get) => {
         const lesson = findLesson(c, lessonId);
         if (lesson) fn(lesson);
       }),
+
+    reviewExercise: async ({ courseId, lessonId, exercise }, fn) => {
+      const course = await storage.getCourse(courseId);
+      const target = course && findLesson(course, lessonId)?.exercises.find((e) => e.id === exercise.id);
+      if (!target) return;
+      fn(target);
+      course.updatedAt = new Date().toISOString();
+      // O curso continua na memória fora da tela dele: sem isto, a cópia antiga apagaria a revisão ao salvar.
+      if (get().course?.id === courseId) set({ course });
+      await storage.saveCourse(course);
+    },
 
     generateLesson: (lessonId) =>
       run(lessonId, "lesson", async () => {
