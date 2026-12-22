@@ -18,7 +18,6 @@ export function Settings() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [mode, setMode] = useState<"merge" | "replace">("merge");
   const [message, setMessage] = useState("");
-  const [health, setHealth] = useState<{ ai: boolean; aiProviders?: string[]; youtube: boolean } | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [confirmingReplace, setConfirmingReplace] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -26,7 +25,6 @@ export function Settings() {
   const refresh = () => storage.listCourses().then(setCourses);
   useEffect(() => {
     refresh();
-    fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then(setHealth).catch(() => setHealth(null));
   }, []);
 
   async function exportAll() {
@@ -56,8 +54,6 @@ export function Settings() {
     if (mode === "replace") setConfirmingReplace(true);
     else fileRef.current?.click();
   }
-
-  const status = (ok: boolean | undefined) => (ok ? "configurado" : "não configurado");
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 py-8">
@@ -115,15 +111,6 @@ export function Settings() {
         <button className="btn mt-3" onClick={toggle}>
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} Usar tema {theme === "dark" ? "claro" : "escuro"}
         </button>
-      </section>
-
-      <section className="card p-5">
-        <h2 className="font-semibold">Serviços</h2>
-        <p className="muted mt-2 text-sm">
-          {health
-            ? `IA: ${health.aiProviders?.length ? health.aiProviders.join(" → ") : status(health.ai)} · YouTube: ${status(health.youtube)}. As chaves ficam só no servidor; se uma API estourar o limite, a próxima da fila é usada.`
-            : "O servidor não está respondendo. Verifique sua conexão."}
-        </p>
       </section>
 
       <section className="card p-5">
