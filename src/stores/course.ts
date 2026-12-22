@@ -53,7 +53,7 @@ export const useCourse = create<State>((set, get) => {
       if (!current) return;
       const next = structuredClone(current);
       fn(next);
-      next.updatedAt = new Date().toISOString();
+      next.updatedAt = next.studiedAt = new Date().toISOString();
       set({ course: next });
       await storage.saveCourse(next);
     },

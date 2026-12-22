@@ -70,6 +70,7 @@ export const courseSchema = z.object({
   lastLessonId: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  studiedAt: z.string().optional(), // última mudança feita na tela do curso (a revisão não conta)
 });
 export type Course = z.infer<typeof courseSchema>;
 
@@ -91,6 +92,23 @@ export function courseProgress(c: Course): number {
   const lessons = allLessons(c);
   if (!lessons.length) return 0;
   return Math.round((lessons.filter((l) => l.completed).length / lessons.length) * 100);
+}
+
+/** Aula para continuar: `fromId` se inacabada, senão a próxima inacabada (dando a volta). undefined = curso concluído. */
+export function nextLesson(c: Course, fromId = c.lastLessonId): Lesson | undefined {
+  const lessons = allLessons(c);
+  const from = Math.max(0, lessons.findIndex((l) => l.id === fromId));
+  return [...lessons.slice(from), ...lessons.slice(0, from)].find((l) => !l.completed);
+}
+
+/** Curso inacabado estudado por último, com a aula em que continuar. */
+export function continueFrom(courses: Course[]): { course: Course; lesson: Lesson } | null {
+  const when = (c: Course) => c.studiedAt ?? c.updatedAt;
+  for (const course of [...courses].sort((a, b) => when(b).localeCompare(when(a)))) {
+    const lesson = nextLesson(course);
+    if (lesson) return { course, lesson };
+  }
+  return null;
 }
 
 export const emptyVideoSlots = (): VideoSlot[] =>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { ArrowLeft, CheckCircle2, Circle, Download, Loader2, Menu, NotebookPen, PlayCircle, Sparkles } from "lucide-react";
-import { allLessons, courseProgress } from "../domain";
+import { allLessons, courseProgress, nextLesson } from "../domain";
 import { errorMessage } from "../lib/api";
 import * as storage from "../lib/storage";
 import { busyKey, useCourse } from "../stores/course";
@@ -40,7 +40,7 @@ export function CoursePage() {
   if (notFound) return <p className="muted p-10 text-center">Curso não encontrado. <Link className="text-violet-600" to="/">Voltar</Link></p>;
   if (!ready) return null;
   if (!lesson) {
-    const target = lessons.find((l) => l.id === course.lastLessonId) ?? lessons.find((l) => !l.completed) ?? lessons[0];
+    const target = nextLesson(course) ?? lessons.find((l) => l.id === course.lastLessonId) ?? lessons[0];
     return target ? <Navigate to={`/curso/${course.id}/aula/${target.id}`} replace /> : null;
   }
 

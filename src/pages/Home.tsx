@@ -10,6 +10,7 @@ import * as storage from "../lib/storage";
 import { CreateCourseDialog } from "../components/CreateCourseDialog";
 import { SourcesDialog } from "../components/SourcesDialog";
 import { CourseCard, CourseGrid } from "../components/CourseCard";
+import { ContinueCard } from "../components/ContinueCard";
 import { AiPanel } from "../components/AiPanel";
 import { StudyIllustration } from "../components/StudyIllustration";
 import { Avatar } from "../components/layout/Topbar";
@@ -96,6 +97,7 @@ export function Home() {
         <section className="hero relative isolate pt-10 pb-4 sm:pt-14">
           <StudyIllustration />
           <Greeting />
+          <ContinueCard courses={courses} />
           <div className="relative z-10 max-w-2xl">
             <h1 className="font-display text-5xl leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-6xl 2xl:text-7xl">
               Explore o<br />
