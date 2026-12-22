@@ -94,6 +94,11 @@ export function courseProgress(c: Course): number {
   return Math.round((lessons.filter((l) => l.completed).length / lessons.length) * 100);
 }
 
+export function score(exercises: Exercise[]) {
+  const answered = exercises.filter((e) => e.answeredIndex !== null);
+  return { total: exercises.length, answered: answered.length, correct: answered.filter((e) => e.answeredIndex === e.correctIndex).length };
+}
+
 /** Aula para continuar: `fromId` se inacabada, senão a próxima inacabada (dando a volta). undefined = curso concluído. */
 export function nextLesson(c: Course, fromId = c.lastLessonId): Lesson | undefined {
   const lessons = allLessons(c);

@@ -1,6 +1,6 @@
 // Tela 2 — curso: lista de aulas, pílulas, exercícios, vídeos, caderno e download.
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { ArrowLeft, CheckCircle2, Circle, Download, Loader2, Menu, NotebookPen, PlayCircle, Sparkles } from "lucide-react";
 import { allLessons, courseProgress, nextLesson } from "../domain";
 import { errorMessage } from "../lib/api";
@@ -8,16 +8,17 @@ import * as storage from "../lib/storage";
 import { busyKey, useCourse } from "../stores/course";
 import { PillViewer } from "../components/PillViewer";
 import { Exercises } from "../components/Exercises";
+import { LessonResult } from "../components/LessonResult";
 import { VideoPanel } from "../components/VideoPanel";
 import { Notebook } from "../components/Notebook";
 
 export function CoursePage() {
   const { courseId = "", lessonId } = useParams();
-  const navigate = useNavigate();
   const { course, notFound, load, update, generateLesson, busy } = useCourse();
   const [videosOpen, setVideosOpen] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [resultOpen, setResultOpen] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export function CoursePage() {
     if (!lesson) return;
     setError("");
     setMenuOpen(false);
+    setResultOpen(false);
     if (course?.lastLessonId !== lesson.id) update((c) => void (c.lastLessonId = lesson.id));
     if (!lesson.pills.length) generateLesson(lesson.id).catch((e) => setError(errorMessage(e)));
   }, [lesson?.id]);
@@ -45,7 +47,6 @@ export function CoursePage() {
   }
 
   const index = lessons.indexOf(lesson);
-  const next = lessons[index + 1];
   const progress = courseProgress(course);
   const generating = busy[busyKey(lesson.id, "lesson")];
 
@@ -105,7 +106,7 @@ export function CoursePage() {
         </header>
 
         {lesson.pills.length ? (
-          <PillViewer lesson={lesson} onFinished={() => next && navigate(`/curso/${course.id}/aula/${next.id}`)} />
+          <PillViewer lesson={lesson} onFinished={() => setResultOpen(true)} />
         ) : (
           <div className="card grid min-h-64 place-items-center p-8 text-center">
             {generating ? (
@@ -121,7 +122,7 @@ export function CoursePage() {
           </div>
         )}
 
-        {lesson.pills.length > 0 && <Exercises lesson={lesson} />}
+        {lesson.pills.length > 0 && <Exercises lesson={lesson} onResult={() => setResultOpen(true)} />}
       </main>
 
       {/* Ações rápidas */}
@@ -137,6 +138,17 @@ export function CoursePage() {
         </button>
       </div>
 
+      <LessonResult
+        course={course}
+        lesson={lesson}
+        open={resultOpen}
+        onClose={() => setResultOpen(false)}
+        onExercises={() => {
+          setResultOpen(false);
+          // Depois de o diálogo fechar: ele devolve o foco ao botão "Concluir" e a rolagem se perderia.
+          setTimeout(() => document.getElementById("exercicios")?.scrollIntoView({ behavior: "smooth" }));
+        }}
+      />
       <VideoPanel lesson={lesson} open={videosOpen} onClose={() => setVideosOpen(false)} />
       {notebookOpen && <Notebook lessonId={lesson.id} lessonTitle={lesson.title} onClose={() => setNotebookOpen(false)} />}
     </div>

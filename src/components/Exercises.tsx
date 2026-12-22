@@ -1,15 +1,14 @@
 import { useState } from "react";
-import { CheckCircle2, Loader2, RotateCcw, Sparkles, XCircle } from "lucide-react";
-import type { Lesson } from "../domain";
+import { CheckCircle2, Loader2, PartyPopper, RotateCcw, Sparkles, XCircle } from "lucide-react";
+import { score, type Lesson } from "../domain";
 import { errorMessage } from "../lib/api";
 import { busyKey, useCourse } from "../stores/course";
 
-export function Exercises({ lesson }: { lesson: Lesson }) {
+export function Exercises({ lesson, onResult }: { lesson: Lesson; onResult: () => void }) {
   const { generateExercises, updateLesson, busy } = useCourse();
   const [error, setError] = useState("");
   const loading = busy[busyKey(lesson.id, "exercises")];
-  const answered = lesson.exercises.filter((e) => e.answeredIndex !== null);
-  const correct = answered.filter((e) => e.answeredIndex === e.correctIndex).length;
+  const { total, answered, correct } = score(lesson.exercises);
 
   const generate = () => {
     setError("");
@@ -17,12 +16,12 @@ export function Exercises({ lesson }: { lesson: Lesson }) {
   };
 
   return (
-    <section className="card p-5 sm:p-7">
+    <section id="exercicios" className="card scroll-mt-4 p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Exercícios</h2>
         {lesson.exercises.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="muted text-sm">{correct}/{lesson.exercises.length} corretas</span>
+            <span className="muted text-sm">{correct}/{total} corretas</span>
             <button className="btn" onClick={() => updateLesson(lesson.id, (l) => l.exercises.forEach((e) => (e.answeredIndex = null)))}>
               <RotateCcw size={15} /> Refazer
             </button>
@@ -73,6 +72,9 @@ export function Exercises({ lesson }: { lesson: Lesson }) {
             </li>
           ))}
         </ol>
+      )}
+      {lesson.completed && total > 0 && answered === total && (
+        <button className="btn btn-primary mt-6" onClick={onResult}><PartyPopper size={16} /> Ver resultado da aula</button>
       )}
       {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
     </section>
