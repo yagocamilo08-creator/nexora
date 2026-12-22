@@ -126,7 +126,18 @@ export const youtubeSearchResponseSchema = z.object({
 export type YoutubeSearchResponse = z.infer<typeof youtubeSearchResponseSchema>;
 
 // ---------- IA: assistente NEXORA AI (painel lateral) ----------
+/** Aula aberta quando a dúvida surgiu; sem ela, é a conversa geral da tela inicial. */
+const lessonContextSchema = z.object({
+  courseTitle: text(160),
+  level: levelSchema,
+  lessonTitle: text(160),
+  pillTitle: text(160),
+  pillText: z.string().max(8000),
+});
+export type LessonContext = z.infer<typeof lessonContextSchema>;
+
 export const assistantRequestSchema = z.object({
+  lesson: lessonContextSchema.optional(),
   messages: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: text(4000) }))
     .min(1)

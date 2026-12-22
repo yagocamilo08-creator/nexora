@@ -1,7 +1,7 @@
 // Painel NEXORA AI: saudação, ações rápidas e conversa com o assistente (/api/ai/assistant).
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronRight, ChevronUp, Lightbulb, ListChecks, Loader2, Minus, RotateCcw, Send, Sparkles, TrendingUp, X } from "lucide-react";
-import { assistantReplySchema, type AssistantMessage } from "../../shared/schemas";
+import { BookOpen, ChevronRight, ChevronUp, CircleHelp, Lightbulb, ListChecks, Loader2, Minus, RotateCcw, Send, Sparkles, TrendingUp, X } from "lucide-react";
+import { assistantReplySchema, type AssistantMessage, type LessonContext } from "../../shared/schemas";
 import { courseProgress, type Course } from "../domain";
 import { errorMessage, post } from "../lib/api";
 import { useProfile } from "../stores/profile";
@@ -53,10 +53,19 @@ const ACTIONS = [
   { id: "suggest", label: "Sugerir próximos estudos", icon: TrendingUp },
 ] as const;
 
-export function AiPanel({ courses, onCreateCourse, onClose, onMinimize, onMinimizedChange }: {
-  courses: Course[];
+// Dentro da aula: perguntas prontas sobre o trecho aberto, sempre à mão acima do campo de texto.
+const LESSON_ACTIONS = [
+  { label: "Explique mais simples", prompt: "Explique este trecho de um jeito mais simples.", icon: Lightbulb },
+  { label: "Dê outro exemplo", prompt: "Dê outro exemplo prático deste trecho, diferente dos que já estão na aula.", icon: BookOpen },
+  { label: "Faça uma pergunta", prompt: "Faça uma pergunta curta para eu testar se entendi este trecho, sem dar a resposta ainda.", icon: CircleHelp },
+];
+
+export function AiPanel({ lesson, courses = [], onCreateCourse, onClose, onMinimize, onMinimizedChange }: {
+  /** Trecho aberto na aula; com ele, o painel tira dúvidas da aula em vez de mostrar as ações gerais. */
+  lesson?: LessonContext;
+  courses?: Course[];
   /** Abre a criação de curso (com o assunto digitado, se houver). */
-  onCreateCourse: (subject: string) => void;
+  onCreateCourse?: (subject: string) => void;
   /** Fecha o painel (gaveta no mobile, coluna no desktop). */
   onClose?: () => void;
   /** Substitui o minimizar padrão (barra fixa no canto inferior direito), ex.: a gaveta do mobile vira o botão flutuante. */
@@ -86,7 +95,7 @@ export function AiPanel({ courses, onCreateCourse, onClose, onMinimize, onMinimi
     setError("");
     setBusy(true);
     try {
-      const { reply } = await post("/api/ai/assistant", { messages: next }, assistantReplySchema);
+      const { reply } = await post("/api/ai/assistant", { messages: next.map((m) => ({ ...m, content: m.content.slice(0, 4000) })), lesson }, assistantReplySchema);
       setMessages([...next, { role: "assistant", content: reply }]);
     } catch (e) {
       setError(errorMessage(e));
@@ -101,7 +110,7 @@ export function AiPanel({ courses, onCreateCourse, onClose, onMinimize, onMinimi
   }
 
   function action(id: (typeof ACTIONS)[number]["id"]) {
-    if (id === "create") return onCreateCourse(draft.trim());
+    if (id === "create") return onCreateCourse?.(draft.trim());
     if (id === "explain") return prefill("Explique de forma simples: ");
     if (id === "solve") return prefill("Me ajude a resolver passo a passo: ");
     const summary = courses.slice(0, 10).map((c) => `${c.title} (${courseProgress(c)}% concluído)`).join("; ");
@@ -150,9 +159,9 @@ export function AiPanel({ courses, onCreateCourse, onClose, onMinimize, onMinimi
             <Mascot />
             <div className="glass mx-auto -mt-2 w-fit rounded-2xl px-5 py-2.5 text-center">
               <p className="font-semibold">Olá{name ? `, ${name}` : ""}!</p>
-              <p className="muted text-sm">Como posso te ajudar hoje?</p>
+              <p className="muted text-sm">{lesson ? "O que ficou difícil nesta aula?" : "Como posso te ajudar hoje?"}</p>
             </div>
-            <ul className="mt-5 space-y-2">
+            {!lesson && <ul className="mt-5 space-y-2">
               {ACTIONS.map(({ id, label, icon: Icon }) => (
                 <li key={id}>
                   <button className="glass flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm hover:border-line-active hover:bg-primary-soft" onClick={() => action(id)}>
@@ -162,7 +171,7 @@ export function AiPanel({ courses, onCreateCourse, onClose, onMinimize, onMinimi
                   </button>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </>
         ) : (
           <div className="space-y-3 pb-2">
@@ -180,6 +189,19 @@ export function AiPanel({ courses, onCreateCourse, onClose, onMinimize, onMinimi
         )}
         {error && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-sm text-red-400" role="alert">{error}</p>}
       </div>
+
+      {lesson && (
+        <div className="mt-3">
+          <p className="muted truncate px-1 text-xs">Sobre: {lesson.pillTitle}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {LESSON_ACTIONS.map(({ label, prompt, icon: Icon }) => (
+              <button key={label} className="chip px-3 py-1.5 text-xs disabled:opacity-50" disabled={busy} onClick={() => send(prompt)}>
+                <Icon size={14} className="text-violet-400" /> {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <form
         className="glass mt-3 flex items-center gap-2 rounded-2xl p-1.5 pl-4 focus-within:border-line-active"

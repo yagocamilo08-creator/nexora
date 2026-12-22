@@ -1,7 +1,8 @@
 # Nexora — Criador de Aulas Automatizado
 
 Aplicação web pessoal: você diz o que quer aprender e a IA monta um curso com aulas em pílulas,
-exercícios e 4 vídeos do YouTube por aula. Cursos, progresso e anotações ficam **só no seu navegador** (IndexedDB).
+exercícios e 4 vídeos do YouTube por aula. Tem meta diária com sequência de dias, revisão espaçada das questões
+erradas e uma IA que tira dúvidas dentro da aula. Cursos, progresso e anotações ficam **só no seu navegador** (IndexedDB).
 
 ## Rodar
 
@@ -35,7 +36,7 @@ API do servidor local, mas só para quem entrou com a senha. Em Project → Sett
 Depois de mudar uma variável, publique de novo (Deployments → Redeploy). No celular, use "Adicionar à tela inicial"
 para abrir a Nexora como aplicativo. Os cursos ficam em cada aparelho; para levá-los, use o backup.
 
-- `npm test` — testes das regras de vídeo, do backup, das APIs de IA e do acesso por senha
+- `npm test` — testes das regras de vídeo, da revisão, da sequência de dias, do backup, das APIs de IA e do acesso por senha
 - `npm run build` — checagem de tipos + build de produção
 
 ## Arquitetura
@@ -44,8 +45,9 @@ para abrir a Nexora como aplicativo. Os cursos ficam em cada aparelho; para lev�
 |---|---|---|
 | Frontend | `src/` (React, TS, Tailwind, Zustand) | Telas, tema light/dark, navegação |
 | Contratos | `shared/schemas.ts` (Zod) | Valida tudo que vem da IA e do YouTube, no servidor e no navegador |
-| API segura | `server/` (Hono) | Guarda as chaves; endpoints `/api/ai/{outline,lesson,exercises}` e `/api/youtube/search` |
+| API segura | `server/` (Hono) | Guarda as chaves; endpoints `/api/ai/{outline,lesson,exercises,assistant}` e `/api/youtube/search` |
 | Armazenamento | `src/lib/storage.ts` | Único ponto que fala com IndexedDB (trocar por Supabase = reescrever só este arquivo) |
+| Revisão e sequência | `src/modules/{review,streak}.ts` | Agenda de 1, 3 e 7 dias; meta diária com um dia de folga a cada 7 |
 | Regras de vídeo | `src/modules/videos.ts` | Vídeo 1 fixo; 2–4 protegíveis; atualização só das posições desprotegidas |
 
 Fluxo da IA: proposta de estrutura (revisável e editável) → conteúdo de cada aula só quando aberta → exercícios sob demanda.

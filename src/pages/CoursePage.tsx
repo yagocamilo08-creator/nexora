@@ -6,6 +6,7 @@ import { allLessons, courseProgress, nextLesson } from "../domain";
 import { errorMessage } from "../lib/api";
 import * as storage from "../lib/storage";
 import { busyKey, useCourse } from "../stores/course";
+import { AiPanel } from "../components/AiPanel";
 import { PillViewer } from "../components/PillViewer";
 import { Exercises } from "../components/Exercises";
 import { LessonResult } from "../components/LessonResult";
@@ -17,6 +18,7 @@ export function CoursePage() {
   const { course, notFound, load, update, generateLesson, busy } = useCourse();
   const [videosOpen, setVideosOpen] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resultOpen, setResultOpen] = useState(false);
   const [error, setError] = useState("");
@@ -49,6 +51,10 @@ export function CoursePage() {
   const index = lessons.indexOf(lesson);
   const progress = courseProgress(course);
   const generating = busy[busyKey(lesson.id, "lesson")];
+
+  const pill = lesson.pills[Math.min(lesson.lastPillIndex, lesson.pills.length - 1)];
+  // Dúvidas e caderno usam o mesmo canto da tela: abrir um fecha o outro.
+  const ask = () => { setNotebookOpen(false); setAskOpen(true); };
 
   const download = async () =>
     storage.downloadJson(await storage.exportBackup([course.id]), `${course.title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.json`);
@@ -106,7 +112,7 @@ export function CoursePage() {
         </header>
 
         {lesson.pills.length ? (
-          <PillViewer lesson={lesson} onFinished={() => setResultOpen(true)} />
+          <PillViewer lesson={lesson} onFinished={() => setResultOpen(true)} onAsk={ask} />
         ) : (
           <div className="card grid min-h-64 place-items-center p-8 text-center">
             {generating ? (
@@ -133,7 +139,12 @@ export function CoursePage() {
         <button className="btn-icon shadow-sm" onClick={() => setVideosOpen(true)} aria-label="Vídeos relacionados" title="Vídeos relacionados">
           <PlayCircle size={18} />
         </button>
-        <button className="btn-icon shadow-sm" onClick={() => setNotebookOpen((v) => !v)} aria-label="Caderno" title="Caderno" aria-pressed={notebookOpen}>
+        {pill && (
+          <button className="btn-icon shadow-sm" onClick={ask} aria-label="Tirar dúvida com a NEXORA AI" title="Tirar dúvida com a NEXORA AI">
+            <Sparkles size={18} />
+          </button>
+        )}
+        <button className="btn-icon shadow-sm" onClick={() => { setAskOpen(false); setNotebookOpen((v) => !v); }} aria-label="Caderno" title="Caderno" aria-pressed={notebookOpen}>
           <NotebookPen size={18} />
         </button>
       </div>
@@ -150,6 +161,23 @@ export function CoursePage() {
         }}
       />
       <VideoPanel lesson={lesson} open={videosOpen} onClose={() => setVideosOpen(false)} />
+      {/* Fica montado mesmo fechado para não perder a conversa; a key recomeça a cada aula. */}
+      {pill && (
+        <div className={`fixed inset-x-2 bottom-2 z-30 h-[75dvh] sm:left-auto sm:w-[380px] ${askOpen ? "" : "hidden"}`}>
+          <AiPanel
+            key={lesson.id}
+            lesson={{
+              courseTitle: course.title,
+              level: course.level,
+              lessonTitle: lesson.title,
+              pillTitle: pill.title,
+              pillText: [pill.content, ...pill.examples.map((e) => `Exemplo:\n${e}`)].join("\n\n").slice(0, 8000),
+            }}
+            onClose={() => setAskOpen(false)}
+            onMinimize={() => setAskOpen(false)}
+          />
+        </div>
+      )}
       {notebookOpen && <Notebook lessonId={lesson.id} lessonTitle={lesson.title} onClose={() => setNotebookOpen(false)} />}
     </div>
   );

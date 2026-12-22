@@ -1,10 +1,10 @@
 // Leitura guiada: uma pílula por vez, com progresso salvo automaticamente.
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import type { Lesson } from "../domain";
 import { useCourse } from "../stores/course";
 import { Markdown } from "./Markdown";
 
-export function PillViewer({ lesson, onFinished }: { lesson: Lesson; onFinished: () => void }) {
+export function PillViewer({ lesson, onFinished, onAsk }: { lesson: Lesson; onFinished: () => void; onAsk: () => void }) {
   const { updateLesson, completeLesson } = useCourse();
   const total = lesson.pills.length;
   const index = Math.min(lesson.lastPillIndex, total - 1);
@@ -24,9 +24,12 @@ export function PillViewer({ lesson, onFinished }: { lesson: Lesson; onFinished:
 
   return (
     <article className="card p-5 sm:p-7">
-      <p className="text-xs font-semibold tracking-wide text-violet-600 uppercase dark:text-violet-400">
-        Pílula {index + 1} de {total}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-semibold tracking-wide text-violet-600 uppercase dark:text-violet-400">
+          Pílula {index + 1} de {total}
+        </p>
+        <button className="btn" onClick={onAsk}><Sparkles size={15} className="text-violet-400" /> Tirar dúvida</button>
+      </div>
       <h2 className="mt-1 text-xl font-semibold">{pill.title}</h2>
       <div className="mt-2">
         <Markdown text={pill.content} />
