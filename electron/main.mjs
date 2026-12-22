@@ -59,7 +59,8 @@ async function start() {
     show: false,
     webPreferences: { contextIsolation: true, sandbox: true },
   });
-  win.once("ready-to-show", () => win.show());
+  // Abre maximizada (maximize() também mostra a janela); width/height valem ao restaurar o tamanho.
+  win.once("ready-to-show", () => win.maximize());
 
   // Links externos (ex.: "abrir no YouTube") vão para o navegador padrão, não para dentro do app.
   win.webContents.setWindowOpenHandler(({ url: target }) => {
