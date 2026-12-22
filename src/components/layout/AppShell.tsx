@@ -8,7 +8,7 @@ import { Topbar } from "./Topbar";
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]); // cada tela ou aula começa do topo
+  useEffect(() => void window.scrollTo(0, 0), [pathname]); // cada tela ou aula começa do topo
   return (
     <>
       <div className="grid-paper" aria-hidden="true" />
